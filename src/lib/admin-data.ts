@@ -73,6 +73,107 @@ export async function getAllCarModels() {
   return data;
 }
 
+// Everything the console dashboard needs in one pass.
+export async function getAdminOverview() {
+  const supabase = await createClient();
+
+  const [
+    { count: totalUsers },
+    { data: pools },
+    { data: pledges },
+    { count: carCount },
+  ] = await Promise.all([
+    supabase.from("profiles").select("*", { count: "exact", head: true }),
+    supabase.from("pool_summary").select("*").order("pledge_count", { ascending: false }),
+    supabase.from("pledges").select("status, needs_financing, has_exchange, current_quote"),
+    supabase.from("car_models").select("*", { count: "exact", head: true }).eq("is_active", true),
+  ]);
+
+  const allPools = pools ?? [];
+  const allPledges = pledges ?? [];
+  const active = allPledges.filter((p) => p.status !== "withdrawn");
+
+  // Pools that have hit their number and are waiting on us to go negotiate —
+  // the queue the team actually works from.
+  const needsAction = allPools.filter((p) => p.status === "threshold_reached");
+  const closeToThreshold = allPools.filter(
+    (p) =>
+      p.status === "collecting" &&
+      p.threshold > 0 &&
+      p.pledge_count / p.threshold >= 0.6
+  );
+
+  const quotes = active
+    .map((p) => p.current_quote)
+    .filter((q): q is number => typeof q === "number");
+
+  return {
+    totalUsers: totalUsers ?? 0,
+    activeCars: carCount ?? 0,
+    activePledges: active.length,
+    confirmedPledges: active.filter((p) => p.status === "confirmed").length,
+    totalPools: allPools.length,
+    needsAction,
+    closeToThreshold,
+    topPools: allPools.filter((p) => p.pledge_count > 0).slice(0, 5),
+    financingShare: active.length
+      ? Math.round((active.filter((p) => p.needs_financing).length / active.length) * 100)
+      : 0,
+    exchangeShare: active.length
+      ? Math.round((active.filter((p) => p.has_exchange).length / active.length) * 100)
+      : 0,
+    quotesShared: quotes.length,
+    avgQuote: quotes.length
+      ? Math.round(quotes.reduce((a, b) => a + b, 0) / quotes.length)
+      : null,
+  };
+}
+
+// Every pledge with its buyer and pool, for the contact list the team works
+// from when a deal is being negotiated.
+export async function getAllPledgesDetailed() {
+  const supabase = await createClient();
+
+  const { data: pledges, error } = await supabase
+    .from("pledges")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("getAllPledgesDetailed", error.message);
+    return [];
+  }
+  if (!pledges.length) return [];
+
+  const [{ data: profiles }, { data: pools }] = await Promise.all([
+    supabase.from("profiles").select("*").in("id", pledges.map((p) => p.user_id)),
+    supabase.from("pool_summary").select("*").in("id", pledges.map((p) => p.pool_id)),
+  ]);
+
+  const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
+  const poolById = new Map((pools ?? []).map((p) => [p.id, p]));
+
+  return pledges.map((pledge) => ({
+    ...pledge,
+    profile: profileById.get(pledge.user_id) ?? null,
+    pool: poolById.get(pledge.pool_id) ?? null,
+  }));
+}
+
+export async function getAllCities() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("cities")
+    .select("*")
+    .order("name");
+
+  if (error) {
+    console.error("getAllCities", error.message);
+    return [];
+  }
+  return data;
+}
+
 export async function getAnalyticsSummary() {
   const supabase = await createClient();
 

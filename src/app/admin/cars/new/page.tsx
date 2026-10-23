@@ -1,16 +1,16 @@
-import { requireAdmin } from "@/lib/auth";
 import { createCarModel } from "@/app/admin/cars/actions";
 import { CarModelForm } from "@/components/CarModelForm";
+import { AdminPage } from "@/components/admin/AdminPage";
 
-export default async function NewCarPage() {
-  await requireAdmin();
-
+export default function NewCarPage() {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="text-2xl font-semibold text-ink">Add car</h1>
-      <div className="mt-6">
+    <AdminPage
+      title="Add car"
+      description="One row per variant. Buyers browse grouped by model, so adding several variants of the same model is expected."
+    >
+      <div className="max-w-2xl">
         <CarModelForm action={createCarModel} />
       </div>
-    </div>
+    </AdminPage>
   );
 }
