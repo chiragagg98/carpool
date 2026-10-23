@@ -7,7 +7,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 const initialState: JoinPoolState = { error: null };
 
 const fieldClass =
-  "mt-1.5 w-full rounded-xl border border-ink-soft bg-black px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-gray-500 focus:border-brand/60 focus:bg-surface-hover";
+  "mt-1.5 w-full rounded-xl border border-ink-soft bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-gray-500 focus:border-brand/60 focus:bg-surface-hover";
 
 function Label({ children, hint }: { children: React.ReactNode; hint?: string }) {
   return (
@@ -27,7 +27,7 @@ function YesNo({ name, label }: { name: string; label: string }) {
         {(["yes", "no"] as const).map((v) => (
           <label
             key={v}
-            className="group cursor-pointer rounded-xl border border-ink-soft bg-black px-3 py-2.5 text-center text-sm text-gray-400 transition has-[:checked]:border-brand has-[:checked]:bg-brand-light has-[:checked]:text-brand-dark hover:border-gray-500"
+            className="group cursor-pointer rounded-xl border border-ink-soft bg-surface px-3 py-2.5 text-center text-sm text-gray-400 transition has-[:checked]:border-brand has-[:checked]:bg-brand-light has-[:checked]:text-brand-dark hover:border-gray-500"
           >
             <input type="radio" name={name} value={v} className="sr-only" />
             {v === "yes" ? "Yes" : "No"}
@@ -137,35 +137,6 @@ export function JoinPoolForm({
           <p className="mt-1.5 text-xs leading-relaxed text-gray-500">
             Helps us match you to the nearest dealership. We don&apos;t ask for
             your full address unless you accept an offer.
-          </p>
-        </div>
-
-        {/* Knowing what a buyer was already quoted is direct leverage when we
-            negotiate the pool price. */}
-        <div className="rounded-xl border border-ink-soft bg-black/50 p-4">
-          <Label hint="optional">Already have a dealer quote?</Label>
-          <p className="mt-1 text-xs text-gray-500">
-            Share it and we&apos;ll push the pool below it.
-          </p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <div className="flex items-center rounded-xl border border-ink-soft bg-black focus-within:border-brand/60">
-              <span className="pl-3.5 text-sm text-gray-400">₹</span>
-              <input
-                name="currentQuote"
-                inputMode="numeric"
-                placeholder="12,50,000"
-                className="w-full bg-transparent px-2.5 py-2.5 text-sm text-ink outline-none placeholder:text-gray-500"
-              />
-            </div>
-            <input
-              name="currentQuoteDealer"
-              placeholder="Dealer name"
-              className="rounded-xl border border-ink-soft bg-black px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-gray-500 focus:border-brand/60"
-            />
-          </div>
-          <p className="mt-2.5 flex items-center gap-1.5 text-xs text-gray-500">
-            <span aria-hidden="true">🔒</span>
-            Only the CarPool team sees this. Never shared with dealers.
           </p>
         </div>
 

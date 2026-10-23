@@ -15,7 +15,7 @@ export default async function Home() {
   return (
     <div>
       <HowItWorksModal />
-      <section className="relative overflow-hidden border-b border-ink-soft">
+      <section className="theme-dark relative overflow-hidden border-b border-ink-soft">
         {/* Ambient light: a green bloom behind the headline, plus a cool
             counter-glow, so the black reads as lit space rather than a void. */}
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_-10%,rgba(15,164,87,0.22),transparent_70%)]" />

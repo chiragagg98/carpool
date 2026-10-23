@@ -85,7 +85,7 @@ export async function getAdminOverview() {
   ] = await Promise.all([
     supabase.from("profiles").select("*", { count: "exact", head: true }),
     supabase.from("pool_summary").select("*").order("pledge_count", { ascending: false }),
-    supabase.from("pledges").select("status, needs_financing, has_exchange, current_quote"),
+    supabase.from("pledges").select("status, needs_financing, has_exchange"),
     supabase.from("car_models").select("*", { count: "exact", head: true }).eq("is_active", true),
   ]);
 
@@ -103,10 +103,6 @@ export async function getAdminOverview() {
       p.pledge_count / p.threshold >= 0.6
   );
 
-  const quotes = active
-    .map((p) => p.current_quote)
-    .filter((q): q is number => typeof q === "number");
-
   return {
     totalUsers: totalUsers ?? 0,
     activeCars: carCount ?? 0,
@@ -122,10 +118,6 @@ export async function getAdminOverview() {
     exchangeShare: active.length
       ? Math.round((active.filter((p) => p.has_exchange).length / active.length) * 100)
       : 0,
-    quotesShared: quotes.length,
-    avgQuote: quotes.length
-      ? Math.round(quotes.reduce((a, b) => a + b, 0) / quotes.length)
-      : null,
   };
 }
 

@@ -14,7 +14,7 @@ export function PageHeader({
   size?: "default" | "compact";
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-ink-soft">
+    <section className="theme-dark relative overflow-hidden border-b border-ink-soft">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_75%_at_50%_-25%,rgba(15,164,87,0.18),transparent_70%)]" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_40%_40%_at_85%_120%,rgba(255,255,255,0.05),transparent_70%)]" />
 

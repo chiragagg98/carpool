@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getAllPledgesDetailed } from "@/lib/admin-data";
-import { formatINR, formatMonth } from "@/lib/format";
+import { formatMonth } from "@/lib/format";
 import { AdminPage, Panel, EmptyRow } from "@/components/admin/AdminPage";
 
 const STATUS_STYLE: Record<string, string> = {
@@ -75,12 +75,6 @@ export default async function AdminPledgesPage() {
                   {p.needs_financing === false && <Tag>No financing</Tag>}
                   {p.has_exchange === true && <Tag>Has exchange</Tag>}
                   {p.referred_by_user_id && <Tag>Referred</Tag>}
-                  {p.current_quote && (
-                    <span className="rounded-full border border-brand/30 bg-brand-light px-2 py-0.5 text-[11px] font-medium text-brand-dark">
-                      Quoted {formatINR(p.current_quote)}
-                      {p.current_quote_dealer && ` · ${p.current_quote_dealer}`}
-                    </span>
-                  )}
                 </div>
 
                 {p.budget_notes && (

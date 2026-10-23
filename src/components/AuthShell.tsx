@@ -14,7 +14,7 @@ export function AuthShell({
   footer: React.ReactNode;
 }) {
   return (
-    <div className="relative flex min-h-[calc(100vh-72px)] items-center justify-center overflow-hidden px-4 py-16">
+    <div className="theme-dark relative flex min-h-[calc(100vh-72px)] items-center justify-center overflow-hidden px-4 py-16">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_45%_at_50%_0%,rgba(15,164,87,0.2),transparent_70%)]" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_40%_35%_at_50%_110%,rgba(255,255,255,0.05),transparent_70%)]" />
 

@@ -24,11 +24,11 @@ export default async function CarDetailPage({
 
   if (!car) notFound();
 
-  const months = getUpcomingMonths(3);
+  const months = getUpcomingMonths();
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-ink-soft">
+      <section className="theme-dark relative overflow-hidden border-b border-ink-soft">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_75%_at_50%_-25%,rgba(15,164,87,0.18),transparent_70%)]" />
 
         <div className="relative mx-auto grid max-w-6xl animate-fade-up items-center gap-10 px-4 py-16 lg:grid-cols-2">

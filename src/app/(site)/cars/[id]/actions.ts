@@ -5,20 +5,23 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured, NOT_CONFIGURED_MESSAGE } from "@/lib/supabase/config";
-
-const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .optional()
-    .transform((v) => (v ? v : undefined));
+import { isSelectableMonth } from "@/lib/months";
 
 const joinSchema = z.object({
   carModelId: z.string().uuid(),
   cityId: z.string().uuid(),
-  targetMonth: z.string().regex(/^\d{4}-\d{2}-01$/),
-  budgetNotes: optionalText(500),
+  // Must be a future month within the 6-month window. join_pool enforces
+  // this too, since the RPC is reachable directly with the anon key.
+  targetMonth: z
+    .string()
+    .regex(/^\d{4}-\d{2}-01$/)
+    .refine(isSelectableMonth, "Pick a month from next month onwards"),
+  budgetNotes: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .transform((v) => (v ? v : undefined)),
   referredBy: z.string().uuid().optional(),
 
   // Mirrors the CHECK constraints in 0004_pledge_details.sql so a bad value
@@ -31,15 +34,6 @@ const joinSchema = z.object({
     .regex(/^[1-9][0-9]{5}$/, "Enter a valid 6-digit PIN code")
     .optional()
     .or(z.literal("").transform(() => undefined)),
-  currentQuote: z
-    .string()
-    .trim()
-    .optional()
-    .transform((v) => (v ? Number(v.replace(/[^0-9.]/g, "")) : undefined))
-    .refine((v) => v === undefined || (Number.isFinite(v) && v > 0), {
-      message: "Enter a valid quoted price",
-    }),
-  currentQuoteDealer: optionalText(120),
 });
 
 export type JoinPoolState = { error: string | null };
@@ -61,8 +55,6 @@ export async function joinPool(
     needsFinancing: formData.get("needsFinancing") || undefined,
     hasExchange: formData.get("hasExchange") || undefined,
     pincode: formData.get("pincode") || undefined,
-    currentQuote: formData.get("currentQuote") || undefined,
-    currentQuoteDealer: formData.get("currentQuoteDealer") || undefined,
   });
 
   if (!parsed.success) {
@@ -85,8 +77,6 @@ export async function joinPool(
     p_needs_financing: toBool(parsed.data.needsFinancing),
     p_has_exchange: toBool(parsed.data.hasExchange),
     p_pincode: parsed.data.pincode ?? null,
-    p_current_quote: parsed.data.currentQuote ?? null,
-    p_current_quote_dealer: parsed.data.currentQuoteDealer ?? null,
   });
 
   if (error) {

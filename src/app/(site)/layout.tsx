@@ -8,10 +8,12 @@ export default function SiteLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Content runs on a light surface for readability; nav, hero bands and
+  // the footer stay dark.
   return (
     <>
       <Header />
-      <main className="flex-1">{children}</main>
+      <main className="theme-light flex-1">{children}</main>
       <Footer />
     </>
   );

@@ -17,10 +17,7 @@ export default async function AdminPoolDetailPage({
   const { pool, pledges } = result;
 
   const active = pledges.filter((p) => p.status !== "withdrawn");
-  const quotes = active
-    .map((p) => p.current_quote)
-    .filter((q): q is number => typeof q === "number");
-  const bestQuote = quotes.length ? Math.min(...quotes) : null;
+  const confirmed = active.filter((p) => p.status === "confirmed").length;
   const financing = active.filter((p) => p.needs_financing).length;
   const exchange = active.filter((p) => p.has_exchange).length;
   const pct = Math.min(100, Math.round((pool.pledge_count / pool.threshold) * 100));
@@ -58,10 +55,8 @@ export default async function AdminPoolDetailPage({
           <p className="mt-0.5 text-xs text-gray-500">have an exchange</p>
         </div>
         <div className="rounded-xl border border-ink-soft bg-surface p-5">
-          <p className="tabular text-2xl font-semibold text-brand">
-            {bestQuote !== null ? formatINR(bestQuote) : "—"}
-          </p>
-          <p className="mt-0.5 text-xs text-gray-500">best quote to beat</p>
+          <p className="tabular text-2xl font-semibold text-brand">{confirmed}</p>
+          <p className="mt-0.5 text-xs text-gray-500">confirmed purchases</p>
         </div>
       </div>
 
@@ -100,7 +95,7 @@ export default async function AdminPoolDetailPage({
                     {pledge.profile?.phone && ` · +91 ${pledge.profile.phone}`}
                     {pledge.pincode && ` · PIN ${pledge.pincode}`}
                   </p>
-                  {(pledge.needs_financing || pledge.has_exchange || pledge.current_quote) && (
+                  {(pledge.needs_financing || pledge.has_exchange) && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {pledge.needs_financing && (
                         <span className="rounded-full border border-ink-soft bg-black px-2 py-0.5 text-[11px] text-gray-400">
@@ -110,12 +105,6 @@ export default async function AdminPoolDetailPage({
                       {pledge.has_exchange && (
                         <span className="rounded-full border border-ink-soft bg-black px-2 py-0.5 text-[11px] text-gray-400">
                           Exchange
-                        </span>
-                      )}
-                      {pledge.current_quote && (
-                        <span className="rounded-full border border-brand/30 bg-brand-light px-2 py-0.5 text-[11px] font-medium text-brand-dark">
-                          {formatINR(pledge.current_quote)}
-                          {pledge.current_quote_dealer && ` · ${pledge.current_quote_dealer}`}
                         </span>
                       )}
                     </div>

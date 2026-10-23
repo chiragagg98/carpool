@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getAdminOverview } from "@/lib/admin-data";
-import { formatINR, formatMonth } from "@/lib/format";
+import { formatMonth } from "@/lib/format";
 import { AdminPage, StatCard, Panel, EmptyRow } from "@/components/admin/AdminPage";
 
 export default async function AdminDashboard() {
@@ -119,21 +119,10 @@ export default async function AdminDashboard() {
             </div>
           </div>
           <div className="border-t border-ink-soft px-5 py-4">
-            <p className="text-xs text-gray-500">Dealer quotes shared</p>
-            <p className="mt-1 text-sm text-ink">
-              <span className="tabular font-semibold">{o.quotesShared}</span> buyers
-              {o.avgQuote !== null && (
-                <>
-                  {" · avg "}
-                  <span className="tabular font-semibold text-brand">
-                    {formatINR(o.avgQuote)}
-                  </span>
-                </>
-              )}
-            </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-gray-500">
-              Beat the average and every buyer in the pool is better off than
-              their own quote.
+            <p className="text-xs leading-relaxed text-gray-500">
+              Collected at pledge time. Useful when structuring the offer —
+              a pool that&apos;s heavily financed or exchange-led changes what
+              a dealer can give you.
             </p>
           </div>
         </Panel>
