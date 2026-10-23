@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { logout } from "@/app/(auth)/actions";
+import { logout } from "@/app/(site)/(auth)/actions";
 
 const SECTIONS: {
   label: string;
@@ -96,13 +96,24 @@ export function AdminSidebar({
 
   return (
     <aside className="flex w-60 shrink-0 flex-col border-r border-ink-soft bg-surface">
-      <div className="border-b border-ink-soft px-5 py-5">
-        <Link href="/" className="text-base font-semibold tracking-tight text-ink">
+      <div className="border-b border-ink-soft px-4 py-4">
+        <span className="px-1 text-base font-semibold tracking-tight text-ink">
           Car<span className="text-brand">Pool</span>
-        </Link>
-        <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.12em] text-gray-500">
-          Admin console
-        </p>
+        </span>
+
+        {/* Workspace switcher — admin and the public site are two different
+            surfaces, so make moving between them explicit. */}
+        <div className="mt-3 grid grid-cols-2 gap-1 rounded-lg border border-ink-soft bg-black p-1">
+          <Link
+            href="/"
+            className="rounded-md px-2 py-1.5 text-center text-xs font-medium text-gray-400 transition hover:bg-surface-hover hover:text-ink"
+          >
+            Site
+          </Link>
+          <span className="rounded-md bg-brand-light px-2 py-1.5 text-center text-xs font-medium text-brand-dark">
+            Admin
+          </span>
+        </div>
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 py-5">
@@ -155,22 +166,14 @@ export function AdminSidebar({
             <p className="truncate text-xs text-gray-500">{email}</p>
           </div>
         </div>
-        <div className="mt-1 flex flex-col gap-0.5">
-          <Link
-            href="/"
-            className="rounded-lg px-2.5 py-2 text-sm text-gray-400 transition hover:bg-surface-hover hover:text-ink"
+        <form action={logout} className="mt-1">
+          <button
+            type="submit"
+            className="w-full rounded-lg px-2.5 py-2 text-left text-sm text-gray-400 transition hover:bg-surface-hover hover:text-ink"
           >
-            ← Back to site
-          </Link>
-          <form action={logout}>
-            <button
-              type="submit"
-              className="w-full rounded-lg px-2.5 py-2 text-left text-sm text-gray-400 transition hover:bg-surface-hover hover:text-ink"
-            >
-              Sign out
-            </button>
-          </form>
-        </div>
+            Sign out
+          </button>
+        </form>
       </div>
     </aside>
   );

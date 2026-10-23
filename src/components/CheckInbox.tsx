@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { resendConfirmation, type FormState } from "@/app/(auth)/actions";
+import { resendConfirmation, type FormState } from "@/app/(site)/(auth)/actions";
 
 const initialState: FormState = { error: null };
 

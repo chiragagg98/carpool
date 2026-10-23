@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { joinPool, type JoinPoolState } from "@/app/cars/[id]/actions";
+import { joinPool, type JoinPoolState } from "@/app/(site)/cars/[id]/actions";
 import { SubmitButton } from "@/components/SubmitButton";
 
 const initialState: JoinPoolState = { error: null };

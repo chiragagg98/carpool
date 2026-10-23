@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getCurrentProfile } from "@/lib/auth";
 import { getCatalogueFacets, getRecommendedCars } from "@/lib/data";
-import { logout } from "@/app/(auth)/actions";
+import { logout } from "@/app/(site)/(auth)/actions";
 import { SearchBar } from "@/components/SearchBar";
 import { CitySelector } from "@/components/CitySelector";
 import { BrowseCarsMenu } from "@/components/BrowseCarsMenu";

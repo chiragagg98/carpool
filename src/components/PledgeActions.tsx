@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { withdrawPledge, confirmPledge } from "@/app/pools/[id]/actions";
+import { withdrawPledge, confirmPledge } from "@/app/(site)/pools/[id]/actions";
 
 export function PledgeActions({
   poolId,
