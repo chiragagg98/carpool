@@ -160,6 +160,80 @@ export async function getAllPledgesDetailed() {
   }));
 }
 
+// Admins are listed separately and always in full, so the set of people
+// with access is reviewable at a glance rather than buried in search.
+export async function getUsersForAdmin(query?: string) {
+  const supabase = await createClient();
+
+  const { data: admins } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("role", "admin")
+    .order("created_at");
+
+  let listQuery = supabase.from("profiles").select("*").eq("role", "user");
+
+  const q = query?.trim();
+  if (q) {
+    const safe = q.replace(/[,()]/g, "");
+    listQuery = listQuery.or(
+      `email.ilike.%${safe}%,full_name.ilike.%${safe}%,phone.ilike.%${safe}%`
+    );
+  }
+
+  const { data: users, count } = await listQuery
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  const { count: totalUsers } = await supabase
+    .from("profiles")
+    .select("*", { count: "exact", head: true })
+    .eq("role", "user");
+
+  return {
+    admins: admins ?? [],
+    users: users ?? [],
+    shown: users?.length ?? count ?? 0,
+    totalUsers: totalUsers ?? 0,
+    isSearching: Boolean(q),
+  };
+}
+
+export async function getAuditLog(limit = 100) {
+  const supabase = await createClient();
+
+  const { data: entries, error } = await supabase
+    .from("admin_audit_log")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    console.error("getAuditLog", error.message);
+    return [];
+  }
+  if (!entries.length) return [];
+
+  const ids = [
+    ...new Set(
+      entries.flatMap((e) => [e.actor_id, e.target_user_id]).filter(Boolean)
+    ),
+  ] as string[];
+
+  const { data: profiles } = await supabase
+    .from("profiles")
+    .select("id, full_name, email")
+    .in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+
+  const byId = new Map((profiles ?? []).map((p) => [p.id, p]));
+
+  return entries.map((e) => ({
+    ...e,
+    actor: e.actor_id ? byId.get(e.actor_id) ?? null : null,
+    target: e.target_user_id ? byId.get(e.target_user_id) ?? null : null,
+  }));
+}
+
 export async function getAllCities() {
   const supabase = await createClient();
   const { data, error } = await supabase

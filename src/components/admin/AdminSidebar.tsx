@@ -43,6 +43,25 @@ const SECTIONS: {
     ],
   },
   {
+    label: "Access",
+    items: [
+      {
+        href: "/admin/users",
+        label: "Users",
+        icon: (
+          <path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M19 11h3M20.5 9.5v3" />
+        ),
+      },
+      {
+        href: "/admin/audit",
+        label: "Audit log",
+        icon: (
+          <path d="M8 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-2M9 3h6v3H9zM8 12h8M8 16h5" />
+        ),
+      },
+    ],
+  },
+  {
     label: "Catalogue",
     items: [
       {

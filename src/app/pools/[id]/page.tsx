@@ -7,6 +7,7 @@ import { getBaseUrl } from "@/lib/url";
 import { PledgeActions } from "@/components/PledgeActions";
 import { JoinPoolForm } from "@/components/JoinPoolForm";
 import { ShareReferralLink } from "@/components/ShareReferralLink";
+import { PoolProgress } from "@/components/PoolProgress";
 import type { PoolStatus } from "@/types/database";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -41,7 +42,6 @@ export default async function PoolDetailPage({
     profile && hasActivePledge ? `${await getBaseUrl()}/pools/${pool.id}?ref=${profile.id}` : null;
 
   const stepIndex = STEPS.findIndex((s) => s.status === pool.status);
-  const pct = Math.min(100, Math.round((pool.pledge_count / pool.threshold) * 100));
 
   return (
     <div>
@@ -94,19 +94,20 @@ export default async function PoolDetailPage({
           <div>
             <p className="tabular text-3xl font-semibold text-ink">
               {pool.pledge_count}
-              <span className="text-xl text-gray-500">/{pool.threshold}</span>
+              {pool.pledge_count < pool.threshold && (
+                <span className="text-xl text-gray-500">/{pool.threshold}</span>
+              )}
             </p>
-            <p className="mt-0.5 text-sm text-gray-400">buyers joined this pool</p>
+            <p className="mt-0.5 text-sm text-gray-400">
+              {pool.pledge_count === 1 ? "buyer has" : "buyers have"} joined this pool
+            </p>
           </div>
           <span className="tabular text-sm text-gray-500">
             From {formatINR(pool.base_price)}
           </span>
         </div>
-        <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-ink-soft">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-brand to-brand-dark shadow-brand transition-all duration-700"
-            style={{ width: `${pct}%` }}
-          />
+        <div className="mt-4">
+          <PoolProgress count={pool.pledge_count} threshold={pool.threshold} />
         </div>
 
         {pool.discount_percent && pool.final_price && (

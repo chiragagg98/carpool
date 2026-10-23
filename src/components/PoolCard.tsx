@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Database } from "@/types/database";
 import { formatINR, formatMonth } from "@/lib/format";
 import { CarSilhouette } from "@/components/CarSilhouette";
+import { PoolProgress } from "@/components/PoolProgress";
 
 type PoolSummary = Database["public"]["Views"]["pool_summary"]["Row"];
 
@@ -15,7 +16,6 @@ const STATUS_LABEL: Record<PoolSummary["status"], string> = {
 };
 
 export function PoolCard({ pool }: { pool: PoolSummary }) {
-  const pct = Math.min(100, Math.round((pool.pledge_count / pool.threshold) * 100));
   const isGreenStatus = pool.status === "deal_secured" || pool.status === "threshold_reached";
 
   return (
@@ -59,23 +59,16 @@ export function PoolCard({ pool }: { pool: PoolSummary }) {
         </p>
 
         <div className="mt-5">
-          <div className="flex items-center justify-between text-sm">
-            <span className="tabular font-medium text-ink">
-              {pool.pledge_count}
-              <span className="text-gray-500">/{pool.threshold} joined</span>
-            </span>
-            {pool.discount_percent && (
-              <span className="tabular font-medium text-brand">
-                {pool.discount_percent}% off
-              </span>
-            )}
-          </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-ink-soft">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-brand to-brand-dark shadow-brand transition-all duration-500"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
+          {pool.discount_percent && (
+            <p className="tabular mb-2 text-sm font-medium text-brand">
+              {pool.discount_percent}% off secured
+            </p>
+          )}
+          <PoolProgress
+            count={pool.pledge_count}
+            threshold={pool.threshold}
+            size="compact"
+          />
         </div>
       </div>
     </Link>
