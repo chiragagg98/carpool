@@ -50,7 +50,7 @@ export default async function DashboardPage() {
             </p>
             <Link
               href="/cars"
-              className="mt-6 rounded-full bg-cta px-6 py-3 text-sm font-semibold text-cta-text transition hover:-translate-y-0.5 hover:bg-cta-hover"
+              className="mt-6 rounded-full bg-cta px-6 py-3 text-sm font-semibold text-cta-text transition hover:bg-cta-hover"
             >
               Browse cars
             </Link>
@@ -69,7 +69,7 @@ export default async function DashboardPage() {
                 <Link
                   key={pledge.id}
                   href={`/pools/${pool.id}`}
-                  className="group flex gap-5 rounded-2xl border border-ink-soft bg-surface p-5 shadow-elevate transition duration-300 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lift"
+                  className="group flex gap-5 rounded-2xl border border-ink-soft bg-surface p-5 shadow-elevate transition duration-300 hover:border-brand/40"
                 >
                   <div className="hidden h-20 w-28 shrink-0 items-center justify-center rounded-xl border border-ink-soft bg-black sm:flex">
                     <CarSilhouette className="h-9 w-auto text-gray-500 transition group-hover:text-gray-400" />

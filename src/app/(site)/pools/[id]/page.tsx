@@ -126,7 +126,7 @@ export default async function PoolDetailPage({
             </p>
             <Link
               href="/login"
-              className="mt-4 inline-block rounded-full bg-cta px-6 py-3 text-sm font-semibold text-cta-text transition hover:-translate-y-0.5 hover:bg-cta-hover"
+              className="mt-4 inline-block rounded-full bg-cta px-6 py-3 text-sm font-semibold text-cta-text transition hover:bg-cta-hover"
             >
               Log in to join
             </Link>

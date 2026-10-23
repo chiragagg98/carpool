@@ -39,7 +39,7 @@ export default function AboutPage() {
           ].map((item) => (
             <div
               key={item.label}
-              className="rounded-2xl border border-ink-soft bg-surface p-5 shadow-elevate transition duration-300 hover:border-brand/30"
+              className="rounded-2xl border border-ink-soft bg-surface p-5 shadow-elevate"
             >
               <p className="text-2xl font-semibold text-brand">{item.stat}</p>
               <p className="mt-1 text-sm text-gray-400">{item.label}</p>
@@ -55,7 +55,7 @@ export default function AboutPage() {
           </p>
           <Link
             href="/cars"
-            className="mt-6 inline-block rounded-full bg-cta px-7 py-3 text-sm font-semibold text-cta-text transition hover:-translate-y-0.5 hover:bg-cta-hover"
+            className="mt-6 inline-block rounded-full bg-cta px-7 py-3 text-sm font-semibold text-cta-text transition hover:bg-cta-hover"
           >
             Browse cars
           </Link>

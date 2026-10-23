@@ -46,13 +46,13 @@ export default async function Home() {
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               href="/cars"
-              className="w-full rounded-xl bg-cta px-7 py-3.5 text-sm font-semibold text-cta-text shadow-lift transition hover:-translate-y-0.5 hover:bg-cta-hover sm:w-auto"
+              className="w-full rounded-xl bg-cta px-7 py-3.5 text-sm font-semibold text-cta-text shadow-lift transition hover:bg-cta-hover sm:w-auto"
             >
               Browse cars
             </Link>
             <Link
               href="/signup"
-              className="w-full rounded-xl border border-ink-soft bg-surface px-7 py-3.5 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-ink-soft hover:bg-surface-hover sm:w-auto"
+              className="w-full rounded-xl border border-ink-soft bg-surface px-7 py-3.5 text-sm font-semibold text-ink transition hover:border-ink-soft hover:bg-surface-hover sm:w-auto"
             >
               Create account
             </Link>
@@ -64,6 +64,8 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* Light band: how it works + active pools. Everything else stays dark. */}
+      <div className="theme-light">
       <section id="how-it-works" className="mx-auto max-w-5xl scroll-mt-24 px-4 py-24">
         <h2 className="text-3xl font-semibold text-ink sm:text-4xl">How it works</h2>
         <p className="mt-3 max-w-xl text-gray-400">
@@ -89,7 +91,7 @@ export default async function Home() {
           ].map((item) => (
             <div
               key={item.step}
-              className="group relative overflow-hidden rounded-2xl border border-ink-soft bg-surface p-6 shadow-elevate transition duration-300 hover:border-brand/30 hover:bg-surface-hover"
+              className="group relative overflow-hidden rounded-2xl border border-ink-soft bg-surface p-6 shadow-elevate"
             >
               <span className="pointer-events-none absolute -right-6 -top-8 select-none text-8xl font-semibold text-white/[0.03]">
                 {item.step}
@@ -125,8 +127,9 @@ export default async function Home() {
           </div>
         </section>
       )}
+      </div>
 
-      <section className="border-y border-ink-soft bg-surface">
+      <section className="theme-dark border-y border-ink-soft">
         <div className="mx-auto max-w-5xl px-4 py-24">
           <h2 className="text-3xl font-semibold text-ink sm:text-4xl">Why pledge with us</h2>
           <div className="mt-10 grid gap-5 lg:grid-cols-3">
@@ -159,7 +162,8 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-3xl px-4 py-24">
+      <section className="theme-dark">
+        <div className="mx-auto max-w-3xl px-4 py-24">
         <h2 className="text-3xl font-semibold text-ink sm:text-4xl">
           Frequently asked questions
         </h2>
@@ -203,6 +207,7 @@ export default async function Home() {
               <p className="mt-3 text-sm leading-relaxed text-gray-400">{item.a}</p>
             </details>
           ))}
+        </div>
         </div>
       </section>
     </div>

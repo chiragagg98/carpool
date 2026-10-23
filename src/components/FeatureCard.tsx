@@ -17,7 +17,7 @@ export function FeatureCard({
   footer?: { label: React.ReactNode; action: string; actionHref: string };
 }) {
   return (
-    <div className="group relative flex flex-col rounded-3xl border border-ink-soft bg-surface p-6 shadow-elevate transition duration-300 hover:border-brand/30 hover:shadow-lift">
+    <div className="group relative flex flex-col rounded-3xl border border-ink-soft bg-surface p-6 shadow-elevate transition duration-300 hover:border-brand/30">
       <Link
         href={href}
         aria-label={title}

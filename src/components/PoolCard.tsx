@@ -21,7 +21,7 @@ export function PoolCard({ pool }: { pool: PoolSummary }) {
   return (
     <Link
       href={`/pools/${pool.id}`}
-      className="group block overflow-hidden rounded-2xl border border-ink-soft bg-surface shadow-elevate transition duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-lift"
+      className="group block overflow-hidden rounded-2xl border border-ink-soft bg-surface shadow-elevate transition duration-300 hover:border-brand/40"
     >
       <div className="relative flex h-32 items-center justify-center overflow-hidden bg-gradient-to-b from-surface-hover to-surface">
         <div className="pointer-events-none absolute inset-x-0 -top-14 h-36 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.07),transparent_70%)]" />
