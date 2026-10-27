@@ -183,6 +183,75 @@ export async function getActivePools(limit = 6) {
   return data;
 }
 
+// Homepage headline numbers. Everything here is counted from real rows —
+// the pool_summary view is publicly readable, so no privileged access is
+// needed. Returns zeros before launch rather than placeholder figures:
+// publishing "1,200+ buyers" with an empty table is a claim about the
+// business, and a footnote doesn't make it true.
+export async function getPlatformStats() {
+  const empty = {
+    totalPledges: 0,
+    activePools: 0,
+    dealsSecured: 0,
+    avgSaving: null as number | null,
+  };
+  if (!isSupabaseConfigured()) return empty;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("pool_summary")
+    .select("status, pledge_count, base_price, final_price");
+
+  if (error) {
+    console.error("getPlatformStats", error.message);
+    return empty;
+  }
+
+  const closed = data.filter(
+    (p) => p.status === "deal_secured" || p.status === "completed"
+  );
+
+  // Only count a saving where a real negotiated price was recorded.
+  const savings = closed
+    .filter((p) => typeof p.final_price === "number" && p.final_price < p.base_price)
+    .map((p) => p.base_price - (p.final_price as number));
+
+  return {
+    totalPledges: data.reduce((sum, p) => sum + p.pledge_count, 0),
+    activePools: data.filter(
+      (p) => p.status === "collecting" || p.status === "threshold_reached"
+    ).length,
+    dealsSecured: closed.length,
+    avgSaving: savings.length
+      ? Math.round(savings.reduce((a, b) => a + b, 0) / savings.length)
+      : null,
+  };
+}
+
+// The pool nearest its minimum — the one worth showing off in the hero.
+// Requires at least one pledge: a flagship card reading "0 of 10 joined"
+// argues against the product, so we show the start-one-yourself state
+// instead until a pool has real traction.
+export async function getFeaturedPool() {
+  if (!isSupabaseConfigured()) return null;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("pool_summary")
+    .select("*")
+    .in("status", ["collecting", "threshold_reached"])
+    .gt("pledge_count", 0)
+    .order("pledge_count", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error("getFeaturedPool", error.message);
+    return null;
+  }
+  return data;
+}
+
 export async function getPool(id: string) {
   if (!isSupabaseConfigured()) return null;
 
