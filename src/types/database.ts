@@ -63,6 +63,8 @@ export interface Database {
           variant: string;
           fuel_type: string | null;
           body_type: string | null;
+          transmission: string | null;
+          seating: number | null;
           base_price: number;
           image_url: string | null;
           default_threshold: number;
@@ -76,6 +78,8 @@ export interface Database {
           variant: string;
           fuel_type?: string | null;
           body_type?: string | null;
+          transmission?: string | null;
+          seating?: number | null;
           base_price: number;
           image_url?: string | null;
           default_threshold?: number;

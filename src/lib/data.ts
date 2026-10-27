@@ -183,6 +183,134 @@ export async function getActivePools(limit = 6) {
   return data;
 }
 
+export const BUDGET_BANDS = [
+  { value: "0-800000", label: "Under ₹8L" },
+  { value: "800000-1200000", label: "₹8L – ₹12L" },
+  { value: "1200000-1800000", label: "₹12L – ₹18L" },
+  { value: "1800000-99999999", label: "Above ₹18L" },
+] as const;
+
+export type BrowseFilters = {
+  body?: string;
+  fuel?: string;
+  transmission?: string;
+  seating?: string;
+  budget?: string;
+  sort?: string;
+  limit?: number;
+};
+
+/**
+ * Browse listings: every car a buyer can pledge on, carrying its live pool
+ * if one is open. Cars without a pool still appear — they're the ones a
+ * buyer can start — so the grid stays useful while pools are still sparse.
+ */
+export async function getBrowseListings(filters: BrowseFilters = {}) {
+  if (!isSupabaseConfigured()) return { listings: [], total: 0 };
+
+  const supabase = await createClient();
+  let query = supabase.from("car_models").select("*", { count: "exact" }).eq("is_active", true);
+
+  if (filters.body) query = query.eq("body_type", filters.body);
+  if (filters.fuel) query = query.eq("fuel_type", filters.fuel);
+  if (filters.transmission) query = query.eq("transmission", filters.transmission);
+  if (filters.seating) query = query.eq("seating", Number(filters.seating));
+
+  if (filters.budget) {
+    const [min, max] = filters.budget.split("-").map(Number);
+    if (Number.isFinite(min) && Number.isFinite(max)) {
+      query = query.gte("base_price", min).lte("base_price", max);
+    }
+  }
+
+  const { data: cars, count, error } = await query.order("base_price");
+
+  if (error) {
+    console.error("getBrowseListings", error.message);
+    return { listings: [], total: 0 };
+  }
+
+  // Attach the most-subscribed open pool for each car.
+  const { data: pools } = await supabase
+    .from("pool_summary")
+    .select("*")
+    .in("status", ["collecting", "threshold_reached"])
+    .order("pledge_count", { ascending: false });
+
+  const poolByCar = new Map<string, NonNullable<typeof pools>[number]>();
+  for (const pool of pools ?? []) {
+    if (!poolByCar.has(pool.car_model_id)) poolByCar.set(pool.car_model_id, pool);
+  }
+
+  let listings = cars.map((car) => {
+    const pool = poolByCar.get(car.id) ?? null;
+    const progress = pool && pool.threshold > 0 ? pool.pledge_count / pool.threshold : 0;
+    return { car, pool, progress };
+  });
+
+  switch (filters.sort) {
+    case "price-asc":
+      listings.sort((a, b) => a.car.base_price - b.car.base_price);
+      break;
+    case "price-desc":
+      listings.sort((a, b) => b.car.base_price - a.car.base_price);
+      break;
+    case "joined":
+      listings.sort((a, b) => (b.pool?.pledge_count ?? 0) - (a.pool?.pledge_count ?? 0));
+      break;
+    default:
+      // "Closest to target" — pools nearest their minimum first, then the rest.
+      listings.sort((a, b) => b.progress - a.progress);
+  }
+
+  const total = count ?? listings.length;
+  if (filters.limit) listings = listings.slice(0, filters.limit);
+
+  return { listings, total };
+}
+
+/** Distinct spec values actually present, so no filter renders empty. */
+export async function getBrowseFacets() {
+  if (!isSupabaseConfigured()) {
+    return { bodyTypes: [], fuelTypes: [], transmissions: [], seats: [] };
+  }
+
+  const supabase = await createClient();
+
+  const uniq = <T,>(vals: (T | null | undefined)[]) =>
+    [...new Set(vals.filter((v): v is T => v !== null && v !== undefined))];
+
+  // Core specs and the newer ones are fetched separately on purpose. If
+  // transmission/seating were in the same select, a database that hasn't
+  // had 0010 applied would fail the whole query and silently drop the body
+  // and fuel filters too. Split, the optional pair just comes back empty.
+  const { data: core, error } = await supabase
+    .from("car_models")
+    .select("body_type, fuel_type")
+    .eq("is_active", true);
+
+  if (error) {
+    console.error("getBrowseFacets core", error.message);
+    return { bodyTypes: [], fuelTypes: [], transmissions: [], seats: [] };
+  }
+
+  const { data: specs, error: specsError } = await supabase
+    .from("car_models")
+    .select("transmission, seating")
+    .eq("is_active", true);
+
+  if (specsError) {
+    console.warn("getBrowseFacets specs (run migration 0010):", specsError.message);
+  }
+
+  return {
+    bodyTypes: uniq(core.map((r) => r.body_type)).sort(),
+    fuelTypes: uniq(core.map((r) => r.fuel_type)).sort(),
+    transmissions: uniq((specs ?? []).map((r) => r.transmission)).sort(),
+    seats: uniq((specs ?? []).map((r) => r.seating)).sort((a, b) => a - b),
+  };
+}
+
 // Homepage headline numbers. Everything here is counted from real rows —
 // the pool_summary view is publicly readable, so no privileged access is
 // needed. Returns zeros before launch rather than placeholder figures:

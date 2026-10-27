@@ -28,6 +28,19 @@ export function CarModelForm({
         <Field label="Variant" name="variant" defaultValue={car?.variant} required />
         <Field label="Fuel type" name="fuelType" defaultValue={car?.fuel_type ?? ""} />
         <Field label="Body type" name="bodyType" defaultValue={car?.body_type ?? ""} />
+        {/* Drive the browse filters; blank just means that car is excluded
+            from the matching filter rather than hidden. */}
+        <Field
+          label="Transmission"
+          name="transmission"
+          defaultValue={car?.transmission ?? ""}
+        />
+        <Field
+          label="Seating"
+          name="seating"
+          type="number"
+          defaultValue={car?.seating ?? ""}
+        />
         <Field
           label="Base price (₹)"
           name="basePrice"
