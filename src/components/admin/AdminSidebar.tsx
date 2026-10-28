@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { logout } from "@/app/(site)/(auth)/actions";
+import { logout } from "@/app/(auth)/actions";
 
 const SECTIONS: {
   label: string;
@@ -98,7 +98,7 @@ export function AdminSidebar({
     <aside className="flex w-60 shrink-0 flex-col border-r border-ink-soft bg-surface">
       <div className="border-b border-ink-soft px-4 py-4">
         <span className="px-1 text-base font-semibold tracking-tight text-ink">
-          Car<span className="text-brand">Pool</span>
+          Covo
         </span>
 
         {/* Workspace switcher — admin and the public site are two different

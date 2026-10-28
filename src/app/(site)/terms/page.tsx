@@ -16,8 +16,8 @@ export default function TermsPage() {
         <LegalDraftNotice />
 
         <div className="stagger flex flex-col gap-4">
-          <LegalSection heading="What CarPool is">
-            CarPool is a demand-aggregation service. We are not a car dealership,
+          <LegalSection heading="What Covo is">
+            Covo is a demand-aggregation service. We are not a car dealership,
             manufacturer, or broker, and we do not sell vehicles directly. We
             group buyer interest and negotiate bulk discounts with dealerships
             on behalf of a pool of buyers.
@@ -39,12 +39,12 @@ export default function TermsPage() {
           <LegalSection heading="Dealership transactions">
             Once you accept an offer, the actual sale, financing, warranty, and
             delivery are a transaction directly between you and the dealership,
-            governed by that dealership&apos;s own terms. CarPool is not a party
+            governed by that dealership&apos;s own terms. Covo is not a party
             to that sale.
           </LegalSection>
 
           <LegalSection heading="Limitation of liability">
-            CarPool makes no guarantee that any pool will reach its threshold,
+            Covo makes no guarantee that any pool will reach its threshold,
             that a dealership will offer a discount, or as to the final price or
             terms negotiated. [Standard limitation-of-liability language to be
             finalized with counsel.]

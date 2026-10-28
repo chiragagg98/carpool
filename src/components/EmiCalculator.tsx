@@ -6,14 +6,14 @@ import { formatINR } from "@/lib/format";
 const TENURES = [12, 24, 36, 48, 60, 84];
 
 /**
- * Standard reducing-balance EMI:
+ * Standard reducing-balance EMI, per spec §4:
  *   EMI = P·r·(1+r)^n / ((1+r)^n − 1)
  * with r the monthly rate. The zero-rate case is a plain division —
  * the formula is 0/0 there.
  */
 function emiFor(principal: number, annualRate: number, months: number) {
   if (principal <= 0 || months <= 0) return 0;
-  const r = annualRate / 12 / 100;
+  const r = annualRate / 1200;
   if (r === 0) return principal / months;
   const growth = Math.pow(1 + r, months);
   return (principal * r * growth) / (growth - 1);
@@ -38,9 +38,9 @@ function Slider({
 }) {
   return (
     <div>
-      <div className="flex items-baseline justify-between">
-        <label className="text-xs text-gray-500">{label}</label>
-        <span className="tabular text-sm font-semibold text-ink">{display}</span>
+      <div className="mb-2.5 flex items-center justify-between gap-3">
+        <span className="text-sm font-bold">{label}</span>
+        <span className="tabular text-[15px] font-extrabold">{display}</span>
       </div>
       <input
         type="range"
@@ -50,7 +50,6 @@ function Slider({
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         aria-label={label}
-        className="mt-2 h-1 w-full cursor-pointer appearance-none rounded-full bg-ink-soft accent-[#0fa457]"
       />
     </div>
   );
@@ -75,14 +74,14 @@ export function EmiCalculator({ price }: { price: number }) {
   }, [loanAmount, rate, months]);
 
   return (
-    <div className="rounded-2xl border border-ink-soft bg-surface p-6 shadow-elevate">
-      <h2 className="text-lg font-semibold text-ink">EMI calculator</h2>
-      <p className="mt-1 text-sm text-gray-400">
+    <div className="card p-7">
+      <h2 className="mb-1 text-[22px]">EMI calculator</h2>
+      <p className="mb-6 text-sm text-muted">
         Estimate your monthly payment on the pooled price.
       </p>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-        <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap gap-7">
+        <div className="flex min-w-0 flex-[999_1_320px] flex-col gap-[22px]">
           <Slider
             label="Loan amount"
             value={loanAmount}
@@ -105,24 +104,21 @@ export function EmiCalculator({ price }: { price: number }) {
             label="Interest rate"
             value={rate}
             min={6}
-            max={16}
+            max={18}
             step={0.1}
             display={`${rate.toFixed(1)} %`}
             onChange={setRate}
           />
 
           <div>
-            <label className="text-xs text-gray-500">Tenure (months)</label>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <span className="mb-2.5 block text-sm font-bold">Tenure (months)</span>
+            <div className="flex gap-2">
               {TENURES.map((t) => (
                 <button
                   key={t}
                   onClick={() => setMonths(t)}
-                  className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
-                    months === t
-                      ? "bg-brand-light text-brand-dark ring-1 ring-brand"
-                      : "border border-ink-soft bg-surface text-gray-400 hover:text-ink"
-                  }`}
+                  aria-pressed={months === t}
+                  className={`mseg flex-1 ${months === t ? "mseg-on" : ""}`}
                 >
                   {t}
                 </button>
@@ -131,32 +127,37 @@ export function EmiCalculator({ price }: { price: number }) {
           </div>
         </div>
 
-        <div className="theme-dark rounded-xl p-5">
-          <p className="text-xs text-gray-500">Your monthly EMI</p>
-          <p className="tabular mt-1 text-3xl font-semibold text-brand">
-            {formatINR(emi)}
-            <span className="text-sm font-normal text-gray-500">/mo</span>
-          </p>
+        <div className="min-w-[220px] flex-[1_1_240px]">
+          <div className="flex h-full flex-col justify-center rounded-[18px] bg-dark p-6 text-white">
+            <p className="mb-1.5 text-[13px] font-semibold text-muted-dark">
+              Your monthly EMI
+            </p>
+            <p className="tabular mb-5 text-[34px] font-extrabold tracking-[-0.02em] text-brand-bright">
+              {formatINR(emi)}
+              <span className="text-[15px] font-semibold text-muted-dark">/mo</span>
+            </p>
 
-          <dl className="mt-5 flex flex-col gap-2.5 border-t border-ink-soft pt-4 text-xs">
-            {[
-              ["Principal", loanAmount],
-              ["Total interest", totalInterest],
-              ["Total payable", totalPayable],
-            ].map(([label, value]) => (
-              <div key={label as string} className="flex justify-between gap-3">
-                <dt className="text-gray-500">{label}</dt>
-                <dd className="tabular font-medium text-ink">
-                  {formatINR(value as number)}
-                </dd>
-              </div>
-            ))}
-          </dl>
+            <dl className="text-[13px]">
+              {([
+                ["Principal", loanAmount],
+                ["Total interest", totalInterest],
+                ["Total payable", totalPayable],
+              ] as const).map(([label, value]) => (
+                <div
+                  key={label}
+                  className="flex justify-between gap-3 border-t border-dark-line py-[9px]"
+                >
+                  <dt className="text-muted-dark">{label}</dt>
+                  <dd className="tabular font-bold">{formatINR(value)}</dd>
+                </div>
+              ))}
+            </dl>
 
-          <p className="mt-4 text-[11px] leading-relaxed text-gray-500">
-            Indicative only. Your actual rate depends on the lender and your
-            credit profile — CarPool doesn&apos;t arrange financing.
-          </p>
+            <p className="mt-4 text-[11px] leading-relaxed text-dim">
+              Indicative only. Your actual rate depends on the lender and your
+              credit profile — Covo doesn&apos;t arrange financing.
+            </p>
+          </div>
         </div>
       </div>
     </div>

@@ -6,9 +6,9 @@ export function LegalSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-ink-soft bg-surface p-6 shadow-elevate">
-      <h2 className="text-base font-semibold text-ink">{heading}</h2>
-      <div className="mt-2.5 text-sm leading-relaxed text-gray-400">{children}</div>
+    <section className="card p-6">
+      <h2 className="text-base">{heading}</h2>
+      <div className="mt-2.5 text-sm leading-relaxed text-muted">{children}</div>
     </section>
   );
 }

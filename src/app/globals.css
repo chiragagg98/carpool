@@ -1,55 +1,77 @@
 @import "tailwindcss";
 
-:root {
-  --background: #000000;
-  --foreground: #f2f2f2;
-}
+/* ── Covo design tokens ───────────────────────────────────────────────
+   Straight from design/DESIGN_SPEC.md §2. The palette is light-base:
+   white page, grey fills, a single green accent, and dark bands for
+   structure (nav, hero, how-it-works, stats, FAQ, CTA, footer).
 
-/* Deliberately NOT `@theme inline`.
-   With `inline`, Tailwind bakes each value straight into the utility
-   (`.bg-surface { background: #0b0b0b }`), which makes the colours
-   impossible to re-scope. Without it, utilities compile to
-   `var(--color-surface)` — so the .theme-light block further down can flip
-   an entire region just by redefining the variables. */
+   Deliberately NOT `@theme inline` — without `inline`, utilities compile
+   to `var(--color-…)` rather than a baked literal, so a region can be
+   re-scoped by redefining the variable. */
 @theme {
-  --color-background: #000000;
-  --color-foreground: #f2f2f2;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: #ffffff;
+  --color-surface: #f6f7f7;
 
-  /* Brand green — reserved for savings/discount/progress signals */
-  --color-brand: #0fa457;
-  --color-brand-dark: #22d46d;
-  --color-brand-light: rgb(15 164 87 / 0.12);
+  --color-ink: #0b0b0c;
+  --color-muted: #5c6168;
 
-  /* Primary text on the black background */
-  --color-ink: #f2f2f2;
+  /* Dark bands */
+  --color-dark: #0a0a0b;
+  --color-dark-2: #141416;
+  --color-dark-3: #141518;
+  --color-dark-line: #23242a;
+  --color-dark-line-2: #2a2c32;
+  --color-muted-dark: #9ba1a8;
+  --color-dim: #6b7079;
+  --color-on-dark: #cfd2d8;
+  --color-on-dark-2: #c4c8ce;
 
-  /* Translucent hairline used for borders, chips, and progress tracks.
-     Translucency (rather than a solid gray) is what keeps edges feeling
-     like light catching a surface instead of drawn-on lines. */
-  --color-ink-soft: rgb(255 255 255 / 0.09);
-  --color-ink-softer: rgb(255 255 255 / 0.05);
+  /* Hairlines */
+  --color-line: #ecedf0;
+  --color-line-strong: #e2e4e8;
 
-  /* Elevated surfaces — each step adds a little more light */
-  --color-surface: #0b0b0b;
-  --color-surface-hover: #161616;
+  /* Brand — the single accent. Green carries price, savings and progress. */
+  --color-brand: #0caa5a;
+  --color-brand-hover: #0a9450;
+  --color-brand-700: #0a7a44;
+  --color-brand-bright: #2edb82;
+  --color-brand-tint: #e7f8ef;
+  --color-brand-ink: #06210f;
 
-  /* Primary buttons invert: white on black */
-  --color-cta: #ffffff;
-  --color-cta-hover: #e2e2e2;
-  --color-cta-text: #000000;
+  /* Secondary accent — used sparingly, for "Closing soon" and tags. */
+  --color-accent: #7c3aed;
+  --color-accent-tint: #ede9fe;
 
-  /* Neutral grays tuned for contrast against black */
-  --color-gray-400: #9b9b9b;
-  --color-gray-500: #7a7a7a;
+  --font-sans: var(--font-jakarta);
 
-  /* Depth: a hairline ring plus a soft drop, never a hard shadow */
-  --shadow-elevate: 0 1px 0 0 rgb(255 255 255 / 0.04) inset,
-    0 12px 32px -12px rgb(0 0 0 / 0.9);
-  --shadow-lift: 0 1px 0 0 rgb(255 255 255 / 0.06) inset,
-    0 20px 48px -16px rgb(0 0 0 / 0.95);
-  --shadow-brand: 0 0 48px -12px rgb(15 164 87 / 0.5);
+  --shadow-card: 0 2px 8px rgb(11 11 12 / 0.03), 0 18px 40px rgb(11 11 12 / 0.05);
+  --shadow-pill: 0 4px 12px rgb(11 11 12 / 0.08);
+  --shadow-fab: 0 12px 30px rgb(12 170 90 / 0.35);
+  --shadow-drop: 0 24px 60px rgb(0 0 0 / 0.5);
+  --shadow-modal: 0 30px 80px rgb(0 0 0 / 0.5);
+
+  /* ── Compatibility aliases ──────────────────────────────────────────
+     The redesign only covers the five screens in design/screens/. The admin
+     console and the secondary pages (pool detail, legal, news) still use the
+     previous token names, and in Tailwind v4 an unknown token simply emits
+     nothing — those pages would lose their styling outright. These map the
+     old names onto Covo values so they stay coherent until each is ported. */
+  --color-background: #ffffff;
+  --color-foreground: #0b0b0c;
+  --color-ink-soft: rgb(11 11 12 / 0.1);
+  --color-ink-softer: rgb(11 11 12 / 0.06);
+  --color-surface-hover: #eff1f2;
+  --color-cta: #0b0b0c;
+  --color-cta-hover: #26272b;
+  --color-cta-text: #ffffff;
+  --color-brand-dark: #0a7a44;
+  --color-brand-light: #e7f8ef;
+  --color-gray-400: #5c6168;
+  --color-gray-500: #767c84;
+
+  --shadow-elevate: 0 2px 8px rgb(11 11 12 / 0.03), 0 18px 40px rgb(11 11 12 / 0.05);
+  --shadow-lift: 0 4px 12px rgb(11 11 12 / 0.06), 0 24px 56px rgb(11 11 12 / 0.1);
+  --shadow-brand: 0 10px 24px rgb(12 170 90 / 0.28);
 
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 
@@ -66,69 +88,345 @@
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Light surface, scoped.
-   Rather than rewriting every component, re-point the same design tokens
-   inside this class — so `text-ink`, `bg-surface`, `border-ink-soft` and
-   the CTA colours all invert automatically for content-heavy areas where
-   dark-on-dark hurts readability. Dark stays for nav, hero and footer. */
-.theme-light {
-  --color-ink: #121212;
-  --color-ink-soft: rgb(18 18 18 / 0.12);
-  --color-ink-softer: rgb(18 18 18 / 0.07);
-
-  --color-surface: #ffffff;
-  --color-surface-hover: #f3f3f3;
-
-  --color-cta: #121212;
-  --color-cta-hover: #2a2a2a;
-  --color-cta-text: #ffffff;
-
-  --color-brand-light: rgb(15 164 87 / 0.1);
-  --color-brand-dark: #0b753e;
-
-  --color-gray-400: #5c5c5c;
-  --color-gray-500: #767676;
-
-  --shadow-elevate: 0 1px 2px 0 rgb(18 18 18 / 0.04),
-    0 8px 24px -12px rgb(18 18 18 / 0.14);
-  --shadow-lift: 0 2px 4px 0 rgb(18 18 18 / 0.05),
-    0 16px 40px -16px rgb(18 18 18 / 0.2);
-
-  background: #f5f5f5;
-  color: #121212;
-}
-
-/* Elements that must stay dark inside a light region (hero bands). */
-.theme-dark {
-  --color-ink: #f2f2f2;
-  --color-ink-soft: rgb(255 255 255 / 0.09);
-  --color-ink-softer: rgb(255 255 255 / 0.05);
-  --color-surface: #0b0b0b;
-  --color-surface-hover: #161616;
-  --color-cta: #ffffff;
-  --color-cta-hover: #e2e2e2;
-  --color-cta-text: #000000;
-  --color-brand-light: rgb(15 164 87 / 0.12);
-  --color-brand-dark: #22d46d;
-  --color-gray-400: #9b9b9b;
-  --color-gray-500: #7a7a7a;
-  background: #000000;
-  color: #f2f2f2;
-}
-
-/* Display type: tighten tracking as size grows, the way type is set in print. */
+/* Headings run heavy and tight — spec §2 puts the scale at weight 800 with
+   -0.02 to -0.03em tracking, which is most of what makes the page read as
+   the mockup rather than a default Tailwind site. */
 h1,
-h2 {
-  letter-spacing: -0.028em;
+h2,
+h3,
+h4 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
-h3 {
-  letter-spacing: -0.016em;
+h1 {
+  letter-spacing: -0.03em;
+}
+
+/* Component classes mirror the handoff's own class names so the port stays
+   legible against design/screens/*.html. They sit in the components layer
+   so Tailwind utilities can still override them at the call site. */
+@layer components {
+  .wrap {
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .wrap {
+      padding-inline: 40px;
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1;
+    border-radius: 999px;
+    padding: 14px 26px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease,
+      border-color 0.18s ease;
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-green {
+    background: var(--color-brand);
+    color: #fff;
+  }
+  .btn-green:hover:not(:disabled) {
+    background: var(--color-brand-hover);
+  }
+
+  .btn-dark {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .btn-dark:hover:not(:disabled) {
+    background: #26272b;
+  }
+
+  .btn-white {
+    background: #fff;
+    color: var(--color-ink);
+  }
+  .btn-white:hover:not(:disabled) {
+    background: #eceef1;
+  }
+
+  .btn-outline {
+    background: #fff;
+    color: var(--color-ink);
+    border-color: var(--color-line-strong);
+  }
+  .btn-outline:hover:not(:disabled) {
+    border-color: #c6cad1;
+  }
+
+  .btn-outline-light {
+    background: transparent;
+    color: #fff;
+    border-color: #2c2e34;
+  }
+  .btn-outline-light:hover:not(:disabled) {
+    border-color: #454851;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 999px;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 22px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-dark {
+    background: var(--color-dark-2);
+    border: 1px solid var(--color-dark-line);
+    border-radius: 22px;
+  }
+
+  /* Pool progress. Track stays neutral; the fill is the one place a
+     gradient is allowed, per spec §2. */
+  .bar {
+    height: 9px;
+    border-radius: 999px;
+    background: var(--color-line);
+    overflow: hidden;
+  }
+  .bar > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0caa5a, #22c55e);
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bar-dark {
+    background: var(--color-dark-line);
+  }
+
+  /* Stand-in for real car photography — see spec §6. */
+  .carbox {
+    position: relative;
+    background: linear-gradient(135deg, #e7f8ef 0%, #f4f6f5 100%);
+  }
+  .carbox-dark {
+    position: relative;
+    background: radial-gradient(
+        120% 120% at 70% 20%,
+        rgb(12 170 90 / 0.22),
+        rgb(12 170 90 / 0) 55%
+      ),
+      #141416;
+  }
+
+  .field {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    font-weight: 600;
+    color: var(--color-ink);
+    background: #fff;
+    outline: none;
+  }
+  .field::placeholder {
+    color: var(--color-muted-dark);
+    font-weight: 500;
+  }
+  .field:focus {
+    border-color: var(--color-brand);
+  }
+
+  .lbl {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 7px;
+    color: #44505f;
+  }
+
+  .spec {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 18px;
+    background: var(--color-surface);
+    border-radius: 16px;
+  }
+
+  .acc {
+    border: 1px solid #e6e8ec;
+    border-radius: 16px;
+    padding: 20px 24px;
+    background: #fff;
+  }
+  .acc-dark {
+    border: 1px solid var(--color-dark-line);
+    border-radius: 16px;
+    padding: 20px 24px;
+    background: var(--color-dark-2);
+  }
+
+  /* Browse filter bar */
+  .fdrop {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 13px 18px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid var(--color-line-strong);
+    color: #2a2e34;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .chipf {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--color-line-strong);
+    color: #44505f;
+    white-space: nowrap;
+  }
+  .chipf-on {
+    background: var(--color-ink);
+    color: #fff;
+    border-color: var(--color-ink);
+  }
+
+  /* Month / tenure / time segmented controls */
+  .mseg {
+    text-align: center;
+    padding: 11px 4px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid var(--color-line-strong);
+    background: #fff;
+    color: #44505f;
+  }
+  .mseg-on {
+    background: var(--color-brand-tint);
+    border-color: var(--color-brand);
+    color: var(--color-brand-hover);
+  }
+
+  /* Car-detail section tabs, on the dark nav */
+  .tab {
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-on-dark);
+    border: 1px solid #26282e;
+    white-space: nowrap;
+    transition: color 0.18s ease, border-color 0.18s ease;
+  }
+  .tab:hover {
+    color: #fff;
+    border-color: #3a3d45;
+  }
+
+  .navlink {
+    color: var(--color-on-dark);
+    font-size: 15px;
+    font-weight: 600;
+    transition: color 0.18s ease;
+  }
+  .navlink:hover {
+    color: #fff;
+  }
+
+  .searchbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--color-dark-3);
+    border: 1px solid var(--color-dark-line-2);
+    border-radius: 999px;
+    padding: 11px 18px;
+    color: var(--color-muted-dark);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgb(6 6 8 / 0.6);
+    backdrop-filter: blur(3px);
+    z-index: 90;
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+    overflow-y: auto;
+  }
+}
+
+/* Range sliders — the EMI calculator's only chrome. */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #e6e8ec;
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  cursor: pointer;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  cursor: pointer;
+  border: 3px solid #fff;
 }
 
 /* Prices and counts shouldn't jitter as digits change. */
@@ -137,7 +435,7 @@ h3 {
 }
 
 /* Children settle in sequentially rather than all at once — used on card
-   grids and lists so a page assembles itself instead of snapping in. */
+   grids so a page assembles itself instead of snapping in. */
 .stagger > * {
   animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -164,19 +462,14 @@ h3 {
 }
 
 ::selection {
-  background: rgb(15 164 87 / 0.3);
-  color: #ffffff;
+  background: rgb(12 170 90 / 0.22);
+  color: var(--color-ink);
 }
 
 /* Keyboard focus stays visible; mouse clicks don't get a ring. */
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
-}
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.16) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -186,4 +479,41 @@ h3 {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Legacy region classes, re-pointed onto the Covo palette. Same purpose as
+   the aliases above: keep un-ported pages readable rather than half-dark. */
+.theme-light {
+  --color-ink: #0b0b0c;
+  --color-muted: #5c6168;
+  --color-line: #ecedf0;
+  --color-ink-soft: rgb(11 11 12 / 0.1);
+  --color-ink-softer: rgb(11 11 12 / 0.06);
+  --color-surface: #ffffff;
+  --color-surface-hover: #f6f7f7;
+  --color-cta: #0b0b0c;
+  --color-cta-text: #ffffff;
+  --color-gray-400: #5c6168;
+  --color-gray-500: #767c84;
+  background: #f6f7f7;
+  color: #0b0b0c;
+}
+
+.theme-dark {
+  --color-ink: #ffffff;
+  --color-muted: #9ba1a8;
+  --color-line: #23242a;
+  --color-ink-soft: #23242a;
+  --color-ink-softer: #1a1b1f;
+  --color-surface: #141416;
+  --color-surface-hover: #1c1e22;
+  --color-cta: #ffffff;
+  --color-cta-hover: #eceef1;
+  --color-cta-text: #0b0b0c;
+  --color-brand-dark: #2edb82;
+  --color-brand-light: rgb(12 170 90 / 0.14);
+  --color-gray-400: #9ba1a8;
+  --color-gray-500: #6b7079;
+  background: #0a0a0b;
+  color: #ffffff;
 }

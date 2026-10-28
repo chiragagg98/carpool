@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Database } from "@/types/database";
-import { formatINR, formatMonth } from "@/lib/format";
+import { formatMonth } from "@/lib/format";
 import { CarSilhouette } from "@/components/CarSilhouette";
 
 type CarModel = Database["public"]["Tables"]["car_models"]["Row"];
@@ -11,46 +11,74 @@ function inLakh(amount: number) {
   return `₹${(amount / 100000).toFixed(2)}L`;
 }
 
+function savingLabel(amount: number) {
+  return amount >= 100000
+    ? `Save ₹${(amount / 100000).toFixed(1)}L`
+    : `Save ₹${Math.round(amount).toLocaleString("en-IN")}`;
+}
+
+function daysUntil(date: string) {
+  return Math.ceil((new Date(date).getTime() - Date.now()) / 86_400_000);
+}
+
+/**
+ * The pool card from design/screens/{home,browse}.html — one component,
+ * since the two screens draw it identically.
+ */
 export function BrowseCarCard({
   car,
   pool,
+  imageHeight = 180,
 }: {
   car: CarModel;
   pool: PoolSummary | null;
+  imageHeight?: number;
 }) {
   const pct =
     pool && pool.threshold > 0
       ? Math.min(100, Math.round((pool.pledge_count / pool.threshold) * 100))
       : 0;
 
-  // Only ever shown where a negotiated price actually exists on the pool.
+  // Only ever shown where a negotiated price actually exists on the pool —
+  // the mockup's "Save ~₹72,000" is an illustrative placeholder.
   const saving =
     pool && typeof pool.final_price === "number" && pool.final_price < pool.base_price
       ? pool.base_price - pool.final_price
       : null;
 
-  const almostFull = pool !== null && pct >= 80 && pct < 100;
-  const readyToNegotiate = pool !== null && pool.pledge_count >= pool.threshold;
+  const closingSoon =
+    pool?.deadline != null && daysUntil(pool.deadline) <= 14 && daysUntil(pool.deadline) >= 0;
+  const almostFull = pct >= 80 && pct < 100;
+  const ready = pool !== null && pool.pledge_count >= pool.threshold;
 
   const href = pool ? `/pools/${pool.id}` : `/cars/${car.id}`;
-
   const specs = [car.fuel_type, car.transmission].filter(Boolean).join(" · ");
+  const sub = [specs, pool ? `Target ${formatMonth(pool.target_month)}` : null]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-2xl border border-ink-soft bg-surface shadow-elevate">
-      <div className="relative flex h-32 items-center justify-center bg-gradient-to-b from-brand/15 to-brand/5">
+    <div className="card flex flex-col overflow-hidden">
+      <div
+        className="carbox flex items-center justify-center border-b border-[#EEF0F2] text-brand"
+        style={{ height: imageHeight }}
+      >
         {saving !== null && (
-          <span className="tabular absolute left-3 top-3 rounded-full bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink shadow-elevate">
-            Save ~{formatINR(saving)}
+          <span className="pill absolute left-3.5 top-3.5 bg-white text-brand shadow-pill">
+            {savingLabel(saving)}
           </span>
         )}
-        {readyToNegotiate ? (
-          <span className="absolute right-3 top-3 rounded-full bg-brand px-2.5 py-1 text-[11px] font-semibold text-white">
+        {ready ? (
+          <span className="pill absolute right-3.5 top-3.5 bg-brand-tint text-brand">
             Ready to negotiate
           </span>
         ) : almostFull ? (
-          <span className="absolute right-3 top-3 rounded-full bg-amber-400/90 px-2.5 py-1 text-[11px] font-semibold text-black">
+          <span className="pill absolute right-3.5 top-3.5 bg-brand-tint text-brand">
             Almost full
+          </span>
+        ) : closingSoon ? (
+          <span className="pill absolute right-3.5 top-3.5 bg-accent-tint text-accent">
+            Closing soon
           </span>
         ) : null}
 
@@ -62,55 +90,42 @@ export function BrowseCarCard({
             className="h-full w-full object-cover"
           />
         ) : (
-          <CarSilhouette className="h-14 w-auto text-brand" />
+          <CarSilhouette className="w-[210px] max-w-[80%]" />
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="text-sm font-semibold text-ink">
-          {car.brand} {car.model}{" "}
-          <span className="font-normal text-gray-400">{car.variant}</span>
+      <div className="flex flex-1 flex-col p-[22px]">
+        <h3 className="mb-[3px] text-[19px]">
+          {car.brand} {car.model} {car.variant}
         </h3>
-        <p className="mt-0.5 text-xs text-gray-500">
-          {specs}
-          {pool && ` · Target ${formatMonth(pool.target_month)}`}
-        </p>
+        <p className="mb-4 text-[13px] text-muted">{sub || "Delhi NCR"}</p>
 
-        <div className="mt-3">
-          {pool ? (
-            <>
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="tabular text-gray-500">
-                  <span className="font-semibold text-ink">{pool.pledge_count}</span> of{" "}
-                  {pool.threshold} joined
-                </span>
-                <span className="tabular font-semibold text-brand">{pct}%</span>
-              </div>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-ink-soft">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-brand to-brand-dark transition-all duration-500"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
-            </>
-          ) : (
-            <p className="text-[11px] text-gray-500">
-              No pool yet — pledge to start one.
-            </p>
-          )}
-        </div>
+        {pool ? (
+          <>
+            <div className="mb-[7px] flex justify-between text-xs font-bold">
+              <span className="tabular">
+                {pool.pledge_count} of {pool.threshold} joined
+              </span>
+              <span className="tabular text-brand">{pct}%</span>
+            </div>
+            <div className="bar mb-[18px]">
+              <span style={{ width: `${pct}%` }} />
+            </div>
+          </>
+        ) : (
+          <p className="mb-[18px] mt-auto text-[13px] text-muted">
+            No pool yet — pledge to start one.
+          </p>
+        )}
 
-        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+        <div className="mt-auto flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] text-gray-500">From</p>
-            <p className="tabular text-base font-semibold text-ink">
+            <p className="text-[11px] text-muted">From</p>
+            <p className="tabular text-[18px] font-extrabold">
               {inLakh(pool?.final_price ?? car.base_price)}
             </p>
           </div>
-          <Link
-            href={href}
-            className="shrink-0 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-dark"
-          >
+          <Link href={href} className="btn btn-green px-5 py-[11px] text-sm">
             {pool ? "Join" : "Pledge"}
           </Link>
         </div>

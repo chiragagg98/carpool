@@ -106,6 +106,24 @@ export async function getRecommendedCars(limit = 5) {
   return data;
 }
 
+/**
+ * Feeds the header search dropdown. The design shows "Recommended pools"
+ * with a % full, so this returns live pools first and only falls back to
+ * bare catalogue entries when nothing is pooling yet.
+ */
+export async function getRecommendedPools(limit = 4) {
+  const { listings } = await getBrowseListings({ limit });
+  return listings.map(({ car, pool, progress }) => ({
+    id: car.id,
+    name: `${car.brand} ${car.model} ${car.variant}`,
+    base_price: car.base_price,
+    image_url: car.image_url,
+    percentFull: pool ? Math.min(100, Math.round(progress * 100)) : null,
+  }));
+}
+
+export type RecommendedPool = Awaited<ReturnType<typeof getRecommendedPools>>[number];
+
 // Powers the "shop by brand / body type" mega menu. Returns the distinct
 // values actually present in the catalogue so the menu never links to an
 // empty result set.

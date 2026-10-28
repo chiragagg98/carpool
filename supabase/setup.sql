@@ -1,12 +1,12 @@
 -- ============================================================
--- CarPool — complete database setup (run once, top to bottom)
+-- Covo — complete database setup (run once, top to bottom)
 -- Generated from migrations/ + seed/ in order.
 -- Paste the whole file into the Supabase SQL Editor and Run.
 -- ============================================================
 
 
 -- ---------- 0001_init.sql ----------
--- CarPool initial schema
+-- Covo initial schema
 -- Run this in the Supabase SQL editor (or `supabase db push`) once a project exists.
 
 create extension if not exists "pgcrypto";

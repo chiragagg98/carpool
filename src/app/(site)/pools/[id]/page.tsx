@@ -51,23 +51,23 @@ export default async function PoolDetailPage({
         <div className="relative mx-auto max-w-3xl animate-fade-up px-4 py-14">
           <Link
             href={`/cars/${pool.car_model_id}`}
-            className="text-sm text-gray-500 transition hover:text-ink"
+            className="text-sm text-muted transition hover:text-ink"
           >
             ← View car details
           </Link>
-          <p className="mt-5 text-[11px] font-medium uppercase tracking-[0.1em] text-gray-500">
+          <p className="mt-5 text-[11px] font-medium uppercase tracking-[0.1em] text-muted">
             {pool.city_name} · {formatMonth(pool.target_month)}
           </p>
           <h1 className="mt-2 text-4xl font-semibold leading-tight text-ink">
             {pool.brand} {pool.model}{" "}
-            <span className="font-normal text-gray-400">{pool.variant}</span>
+            <span className="font-normal text-muted">{pool.variant}</span>
           </h1>
         </div>
       </section>
 
       <div className="mx-auto max-w-3xl px-4 py-12">
       {pool.status === "cancelled" ? (
-        <div className="rounded-2xl border border-ink-soft bg-surface p-5 text-sm text-gray-400">
+        <div className="rounded-2xl border border-ink-soft bg-surface p-5 text-sm text-muted">
           This pool was cancelled.
         </div>
       ) : (
@@ -78,12 +78,12 @@ export default async function PoolDetailPage({
                 className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition ${
                   i <= stepIndex
                     ? "bg-brand text-white shadow-brand"
-                    : "border border-ink-soft bg-surface text-gray-500"
+                    : "border border-ink-soft bg-surface text-muted"
                 }`}
               >
                 {step.label}
               </span>
-              {i < STEPS.length - 1 && <span className="text-gray-500">→</span>}
+              {i < STEPS.length - 1 && <span className="text-muted">→</span>}
             </div>
           ))}
         </div>
@@ -95,14 +95,14 @@ export default async function PoolDetailPage({
             <p className="tabular text-3xl font-semibold text-ink">
               {pool.pledge_count}
               {pool.pledge_count < pool.threshold && (
-                <span className="text-xl text-gray-500">/{pool.threshold}</span>
+                <span className="text-xl text-muted">/{pool.threshold}</span>
               )}
             </p>
-            <p className="mt-0.5 text-sm text-gray-400">
+            <p className="mt-0.5 text-sm text-muted">
               {pool.pledge_count === 1 ? "buyer has" : "buyers have"} joined this pool
             </p>
           </div>
-          <span className="tabular text-sm text-gray-500">
+          <span className="tabular text-sm text-muted">
             From {formatINR(pool.base_price)}
           </span>
         </div>
@@ -121,7 +121,7 @@ export default async function PoolDetailPage({
       <div className="mt-6">
         {!profile ? (
           <div className="rounded-2xl border border-ink-soft bg-surface p-6 text-center">
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-muted">
               Log in to join this pool and lock in the group discount.
             </p>
             <Link
@@ -132,14 +132,25 @@ export default async function PoolDetailPage({
             </Link>
           </div>
         ) : !hasActivePledge ? (
-          <JoinPoolForm
-            carModelId={pool.car_model_id}
-            cities={[{ id: pool.city_id, name: pool.city_name }]}
-            months={[{ value: pool.target_month, label: formatMonth(pool.target_month) }]}
-            isLoggedIn
-            referredBy={referredBy}
-            heading={`Pledge for ${pool.city_name}, ${formatMonth(pool.target_month)}`}
-          />
+          <div className="card overflow-hidden">
+            <div className="border-b border-line px-6 pb-4 pt-5">
+              <h3 className="text-[17px]">
+                Pledge for {pool.city_name}, {formatMonth(pool.target_month)}
+              </h3>
+              <p className="mt-1 text-sm text-muted">
+                Free, and you can withdraw any time before confirming.
+              </p>
+            </div>
+            <JoinPoolForm
+              carModelId={pool.car_model_id}
+              cities={[{ id: pool.city_id, name: pool.city_name }]}
+              months={[
+                { value: pool.target_month, label: formatMonth(pool.target_month) },
+              ]}
+              isLoggedIn
+              referredBy={referredBy}
+            />
+          </div>
         ) : (
           <div className="stagger flex flex-col gap-5">
             <div className="rounded-2xl border border-ink-soft bg-surface p-6 shadow-elevate">

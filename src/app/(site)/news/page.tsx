@@ -6,7 +6,7 @@ export default function NewsPage() {
     <div>
       <PageHeader
         eyebrow="News & updates"
-        title="Everything happening at CarPool"
+        title="Everything happening at Covo"
         subtitle="Pool milestones, secured deals, and city launches — posted here as they happen."
       />
 
@@ -29,7 +29,7 @@ export default function NewsPage() {
           </div>
 
           <h2 className="mt-6 text-lg font-semibold text-ink">Nothing to report yet</h2>
-          <p className="mt-2 max-w-sm text-sm leading-relaxed text-gray-400">
+          <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
             We&apos;re just getting started with the Delhi pilot. As we fill pools,
             secure deals, and open new cities, updates will land here.
           </p>

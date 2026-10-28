@@ -1,26 +1,32 @@
 // Placeholder artwork for catalogue entries that have no photo yet.
-// A line-art silhouette reads as a deliberate design choice where an
-// emoji reads as a missing asset.
-export function CarSilhouette({ className = "" }: { className?: string }) {
+// This is the sedan from design/screens/*.html: a solid body in
+// `currentColor` so it tints per card, with the wheels knocked out.
+// Spec §6 has it slated for replacement by real car photography.
+export function CarSilhouette({
+  className = "",
+  wheel = "#0B0B0C",
+  hub,
+}: {
+  className?: string;
+  /** Knockout colour for the tyres — dark on light cards, near-black on dark. */
+  wheel?: string;
+  /** Optional inner hub dot, used on the dark hero card. */
+  hub?: string;
+}) {
   return (
-    <svg
-      viewBox="0 0 120 48"
-      fill="none"
-      aria-hidden="true"
-      className={className}
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {/* Body: front bumper, hood, windshield, roof, rear window, trunk */}
-      <path d="M9 36V31c0-2.5 1.8-4.4 4.3-4.8L28 23.5 37 15c1.5-1.3 3.4-2 5.4-2H67c2 0 3.9.7 5.4 2l10 9 16.6 2.4c3.6.5 6.2 3.5 6.2 7.1V36" />
-      {/* Sill line, broken where the wheels sit */}
-      <path d="M9 36h15M37 36h44M94 36h11" />
-      <circle cx="30.5" cy="36" r="6.5" />
-      <circle cx="87.5" cy="36" r="6.5" />
-      {/* Glass, dimmed so it reads behind the body line */}
-      <path d="M40 22.5 46 16h7v6.5zM57 16h8.5l5.5 6.5H57z" opacity="0.45" />
+    <svg viewBox="0 0 260 120" fill="none" aria-hidden="true" className={className}>
+      <path
+        d="M18 86 C18 72 30 66 44 64 L74 40 C82 34 92 30 104 30 L156 30 C172 30 186 37 196 49 L214 64 C232 67 244 74 244 88 L244 92 C244 95 242 97 239 97 L223 97 C221 86 211 78 200 78 C189 78 179 86 177 97 L97 97 C95 86 85 78 74 78 C63 78 53 86 51 97 L25 97 C21 97 18 94 18 90 Z"
+        fill="currentColor"
+      />
+      <circle cx="74" cy="98" r="15" fill={wheel} />
+      <circle cx="200" cy="98" r="15" fill={wheel} />
+      {hub && (
+        <>
+          <circle cx="74" cy="98" r="6" fill={hub} />
+          <circle cx="200" cy="98" r="6" fill={hub} />
+        </>
+      )}
     </svg>
   );
 }

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { formatINR } from "@/lib/format";
-import { CarSilhouette } from "@/components/CarSilhouette";
+import type { RecommendedPool } from "@/lib/data";
 
 type SearchResult = {
   id: string;
@@ -14,11 +14,32 @@ type SearchResult = {
   base_price: number;
 };
 
-export function SearchBar({ recommended = [] }: { recommended?: SearchResult[] }) {
+function SearchIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+      <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+      <path d="M20 20l-3-3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * Header search. Collapsed it's the dark pill from spec §3; clicking opens
+ * a dropdown of recommended pools (not articles), which swaps to live
+ * results once there's a query.
+ */
+export function SearchBar({
+  recommended = [],
+  fullWidth = false,
+}: {
+  recommended?: RecommendedPool[];
+  fullWidth?: boolean;
+}) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const isSearching = query.trim().length >= 2;
 
@@ -53,83 +74,97 @@ export function SearchBar({ recommended = [] }: { recommended?: SearchResult[] }
     };
   }, []);
 
-  // Before the user types we surface the curated list; after, live results.
-  const shown = isSearching ? results : recommended;
-  const heading = isSearching ? "Matching cars" : "Recommended cars";
-  const showPanel = isOpen && shown.length > 0;
-  const showEmpty = isOpen && isSearching && results.length === 0;
+  const open = () => {
+    setIsOpen(true);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
+  const showEmpty = isSearching && results.length === 0;
 
   return (
-    <div
-      ref={containerRef}
-      className={`relative transition-[width] duration-300 ease-out ${
-        isOpen ? "w-96" : "w-72"
-      }`}
-    >
-      <input
-        type="text"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        onFocus={() => setIsOpen(true)}
-        placeholder="Search for cars..."
-        className="w-full rounded-full border border-ink-soft bg-surface py-2.5 pl-5 pr-11 text-sm text-ink outline-none transition placeholder:text-gray-500 focus:border-brand/50 focus:bg-surface-hover"
-      />
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        aria-hidden="true"
-        className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+    <div ref={containerRef} className={`relative ${fullWidth ? "w-full" : ""}`}>
+      <button
+        onClick={open}
+        className={`searchbar ${fullWidth ? "w-full" : "w-[240px] lg:w-[280px]"}`}
       >
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" />
-      </svg>
+        <SearchIcon className="h-4 w-4 shrink-0" />
+        Search for cars…
+      </button>
 
-      {(showPanel || showEmpty) && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[26rem] animate-fade-up overflow-hidden overflow-y-auto rounded-2xl border border-ink-soft bg-surface shadow-lift">
-          {showEmpty ? (
-            <p className="px-4 py-4 text-sm text-gray-400">
-              No cars match &ldquo;{query}&rdquo;.
-            </p>
-          ) : (
-            <>
-              <p className="px-4 pb-1.5 pt-3.5 text-[11px] font-medium uppercase tracking-[0.1em] text-gray-500">
-                {heading}
+      {isOpen && (
+        <div
+          className={`absolute top-full z-[75] mt-2 animate-fade-up overflow-hidden rounded-[18px] border border-dark-line-2 bg-dark-3 shadow-drop ${
+            fullWidth ? "inset-x-0" : "right-0 w-[420px] max-w-[calc(100vw-40px)]"
+          }`}
+        >
+          <div className="flex items-center gap-2.5 border-b border-[#26282E] px-[18px] py-4">
+            <SearchIcon className="h-4 w-4 shrink-0 text-muted-dark" />
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search Honda City, Creta, Nexon…"
+              className="flex-1 border-none bg-transparent text-[15px] text-white outline-none placeholder:text-muted-dark"
+            />
+          </div>
+
+          <p className="px-[18px] pb-1.5 pt-4 text-xs font-bold uppercase tracking-[0.06em] text-dim">
+            {isSearching ? "Matching cars" : "Recommended pools"}
+          </p>
+
+          <div className="max-h-[50vh] overflow-y-auto px-2 pb-2.5">
+            {showEmpty ? (
+              <p className="px-3 py-3 text-sm text-muted-dark">
+                No cars match &ldquo;{query}&rdquo;.
               </p>
-              {shown.map((car) => (
+            ) : isSearching ? (
+              results.map((car) => (
                 <Link
                   key={car.id}
                   href={`/cars/${car.id}`}
                   onClick={() => setIsOpen(false)}
-                  className="flex items-center gap-3 border-b border-ink-softer px-4 py-3 text-sm transition last:border-0 hover:bg-surface-hover"
+                  className="flex items-center gap-3.5 rounded-xl p-[11px] text-white transition hover:bg-[#1C1E22]"
                 >
-                  <div className="flex h-11 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-ink-soft bg-black">
-                    {car.image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={car.image_url}
-                        alt=""
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <CarSilhouette className="h-5 w-auto text-gray-500" />
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-ink">
-                      {car.brand} {car.model}{" "}
-                      <span className="font-normal text-gray-400">{car.variant}</span>
-                    </p>
-                    <p className="tabular text-xs text-gray-500">
-                      From {formatINR(car.base_price)}
-                    </p>
-                  </div>
+                  <span className="carbox-dark h-[34px] w-[46px] shrink-0 rounded-lg" />
+                  <span className="min-w-0 flex-1 truncate text-[15px] font-bold">
+                    {car.brand} {car.model} {car.variant}
+                  </span>
+                  <span className="tabular shrink-0 text-xs font-bold text-muted-dark">
+                    {formatINR(car.base_price)}
+                  </span>
                 </Link>
-              ))}
-            </>
-          )}
+              ))
+            ) : recommended.length === 0 ? (
+              <p className="px-3 py-3 text-sm text-muted-dark">
+                No cars in the catalogue yet.
+              </p>
+            ) : (
+              recommended.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/cars/${item.id}`}
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center gap-3.5 rounded-xl p-[11px] text-white transition hover:bg-[#1C1E22]"
+                >
+                  <span className="carbox-dark h-[34px] w-[46px] shrink-0 rounded-lg" />
+                  <span className="min-w-0 flex-1 truncate text-[15px] font-bold">
+                    {item.name}
+                  </span>
+                  <span
+                    className={`tabular shrink-0 text-xs font-bold ${
+                      item.percentFull !== null && item.percentFull >= 60
+                        ? "text-brand"
+                        : "text-muted-dark"
+                    }`}
+                  >
+                    {item.percentFull !== null
+                      ? `${item.percentFull}% full`
+                      : "No pool yet"}
+                  </span>
+                </Link>
+              ))
+            )}
+          </div>
         </div>
       )}
     </div>

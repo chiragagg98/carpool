@@ -1,5 +1,6 @@
-// Shared page banner. Carries the same ambient bloom as the landing hero so
-// every route feels lit rather than dropped onto flat black.
+// Shared page banner for the routes the redesign doesn't cover (about,
+// news, legal). Uses the same dark band and green glow as the Covo hero so
+// they sit in the same system.
 export function PageHeader({
   eyebrow,
   title,
@@ -14,29 +15,37 @@ export function PageHeader({
   size?: "default" | "compact";
 }) {
   return (
-    <section className="theme-dark relative overflow-hidden border-b border-ink-soft">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_75%_at_50%_-25%,rgba(15,164,87,0.18),transparent_70%)]" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_40%_40%_at_85%_120%,rgba(255,255,255,0.05),transparent_70%)]" />
+    <section className="relative overflow-hidden bg-dark text-white">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-20 left-10 h-[420px] w-[560px]"
+        style={{
+          background:
+            "radial-gradient(closest-side, rgba(12,170,90,.20), rgba(12,170,90,0))",
+        }}
+      />
 
       <div
-        className={`relative mx-auto max-w-6xl animate-fade-up px-4 ${
+        className={`wrap relative animate-fade-up ${
           size === "compact" ? "py-12" : "py-16 sm:py-20"
         }`}
       >
         {eyebrow && (
-          <span className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-light px-3.5 py-1.5 text-xs font-medium text-brand-dark">
+          <span className="pill mb-5 bg-brand/[0.14] text-brand-bright">
             {eyebrow}
           </span>
         )}
         <h1
-          className={`text-balance font-semibold leading-[1.1] text-ink ${
-            eyebrow ? "mt-5" : ""
-          } ${size === "compact" ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl"}`}
+          className={`text-balance leading-[1.08] text-white ${
+            size === "compact"
+              ? "text-[28px] sm:text-[34px]"
+              : "text-[32px] sm:text-[44px]"
+          }`}
         >
           {title}
         </h1>
         {subtitle && (
-          <p className="mt-4 max-w-2xl text-pretty text-base leading-relaxed text-gray-400 sm:text-lg">
+          <p className="mt-4 max-w-2xl text-pretty text-base leading-relaxed text-muted-dark sm:text-lg">
             {subtitle}
           </p>
         )}

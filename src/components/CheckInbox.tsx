@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { resendConfirmation, type FormState } from "@/app/(site)/(auth)/actions";
+import { resendConfirmation, type FormState } from "@/app/(auth)/actions";
 
 const initialState: FormState = { error: null };
 
@@ -14,7 +14,7 @@ export function CheckInbox({ email }: { email: string }) {
 
   return (
     <div className="text-center">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand/15 to-brand/5 text-brand ring-1 ring-brand/15">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-tint text-brand">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -30,13 +30,13 @@ export function CheckInbox({ email }: { email: string }) {
         </svg>
       </div>
 
-      <h2 className="mt-5 text-xl font-semibold text-ink">Check your inbox</h2>
-      <p className="mt-2 text-sm leading-relaxed text-gray-400">
+      <h2 className="mt-5 text-xl">Check your inbox</h2>
+      <p className="mt-2 text-sm leading-relaxed text-muted">
         We sent a confirmation link to{" "}
-        <span className="font-medium text-ink">{email}</span>. Click it to
+        <span className="font-bold text-ink">{email}</span>. Click it to
         verify your email and finish setting up your account.
       </p>
-      <p className="mt-3 text-xs leading-relaxed text-gray-500">
+      <p className="mt-3 text-xs leading-relaxed text-muted">
         We verify emails so that when your pool secures a deal, we can actually
         reach you about it.
       </p>
@@ -46,21 +46,21 @@ export function CheckInbox({ email }: { email: string }) {
         <button
           type="submit"
           disabled={isPending}
-          className="w-full rounded-xl border border-ink-soft px-4 py-3 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand disabled:opacity-50"
+          className="btn btn-outline w-full"
         >
           {isPending ? "Sending…" : "Resend confirmation email"}
         </button>
       </form>
 
       {state.error ? (
-        <p className="mt-3 text-sm text-red-400">{state.error}</p>
+        <p className="mt-3 text-sm font-semibold text-red-600">{state.error}</p>
       ) : state.awaitingConfirmation ? (
-        <p className="mt-3 text-sm text-brand">Sent — check your inbox again.</p>
+        <p className="mt-3 text-sm font-bold text-brand">Sent — check your inbox again.</p>
       ) : null}
 
-      <p className="mt-6 text-sm text-gray-400">
+      <p className="mt-6 text-sm text-muted">
         Already confirmed?{" "}
-        <Link href="/login" className="font-medium text-ink underline underline-offset-4">
+        <Link href="/login" className="font-bold text-ink">
           Log in
         </Link>
       </p>

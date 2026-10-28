@@ -6,14 +6,11 @@ import { SubmitButton } from "@/components/SubmitButton";
 
 const initialState: JoinPoolState = { error: null };
 
-const fieldClass =
-  "mt-1.5 w-full rounded-xl border border-ink-soft bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-gray-500 focus:border-brand/60 focus:bg-surface-hover";
-
 function Label({ children, hint }: { children: React.ReactNode; hint?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <label className="text-sm font-medium text-ink">{children}</label>
-      {hint && <span className="text-xs text-gray-500">{hint}</span>}
+      <label className="lbl mb-0">{children}</label>
+      {hint && <span className="text-[11px] text-muted-dark">{hint}</span>}
     </div>
   );
 }
@@ -23,11 +20,11 @@ function YesNo({ name, label }: { name: string; label: string }) {
   return (
     <div>
       <Label hint="optional">{label}</Label>
-      <div className="mt-1.5 grid grid-cols-2 gap-2">
+      <div className="mt-[7px] grid grid-cols-2 gap-2">
         {(["yes", "no"] as const).map((v) => (
           <label
             key={v}
-            className="group cursor-pointer rounded-xl border border-ink-soft bg-surface px-3 py-2.5 text-center text-sm text-gray-400 transition has-[:checked]:border-brand has-[:checked]:bg-brand-light has-[:checked]:text-brand-dark hover:border-gray-500"
+            className="mseg cursor-pointer has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:text-brand-hover"
           >
             <input type="radio" name={name} value={v} className="sr-only" />
             {v === "yes" ? "Yes" : "No"}
@@ -44,56 +41,44 @@ export function JoinPoolForm({
   months,
   isLoggedIn,
   referredBy,
-  heading = "Pledge your interest",
 }: {
   carModelId: string;
   cities: { id: string; name: string }[];
   months: { value: string; label: string }[];
   isLoggedIn: boolean;
   referredBy?: string;
-  heading?: string;
 }) {
   const [state, formAction] = useActionState(joinPool, initialState);
 
   if (!isLoggedIn) {
     return (
-      <div className="rounded-2xl border border-ink-soft bg-surface p-6 text-center shadow-elevate">
-        <h3 className="text-lg font-semibold text-ink">Pledge your interest</h3>
-        <p className="mt-1.5 text-sm text-gray-400">
-          Log in to join a pool for this car. Pledging is free.
+      <div className="px-7 py-10 text-center">
+        <p className="text-[17px] font-bold">Log in to pledge</p>
+        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-muted">
+          Pledging is free and takes a minute. You&apos;ll come straight back
+          here.
         </p>
-        <a
-          href="/login"
-          className="mt-5 inline-block rounded-full bg-cta px-6 py-3 text-sm font-semibold text-cta-text transition hover:bg-cta-hover"
-        >
-          Log in to pledge
+        <a href="/login" className="btn btn-dark mt-6">
+          Log in or sign up →
         </a>
       </div>
     );
   }
 
   return (
-    <form
-      action={formAction}
-      className="rounded-2xl border border-ink-soft bg-surface p-6 shadow-elevate"
-    >
-      <h3 className="text-lg font-semibold text-ink">{heading}</h3>
-      <p className="mt-1 text-sm text-gray-400">
-        Free, and you can withdraw any time before confirming.
-      </p>
-
+    <form action={formAction} className="px-6 pb-7 pt-6 md:px-[26px]">
       <input type="hidden" name="carModelId" value={carModelId} />
       {referredBy && <input type="hidden" name="referredBy" value={referredBy} />}
 
-      <div className="mt-6 flex flex-col gap-5">
-        <div className="grid gap-4 sm:grid-cols-2">
+      <div className="flex flex-col gap-4">
+        <div className="grid gap-3.5 sm:grid-cols-2">
           <div>
             <Label>City</Label>
             <select
               name="cityId"
               required
               defaultValue={cities[0]?.id}
-              className={fieldClass}
+              className="field mt-[7px]"
             >
               {cities.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -101,43 +86,52 @@ export function JoinPoolForm({
                 </option>
               ))}
             </select>
-            <p className="mt-1.5 text-xs text-gray-500">Pilot is Delhi-only for now.</p>
           </div>
 
           <div>
-            <Label>When are you buying?</Label>
-            <select name="targetMonth" required className={fieldClass}>
-              {months.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-            <p className="mt-1.5 text-xs text-gray-500">
-              You&apos;re pooled with buyers for this month.
-            </p>
+            <Label hint="optional">Area PIN code</Label>
+            <input
+              name="pincode"
+              inputMode="numeric"
+              maxLength={6}
+              pattern="[1-9][0-9]{5}"
+              placeholder="110001"
+              className="field mt-[7px]"
+            />
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <YesNo name="needsFinancing" label="Need financing?" />
-          <YesNo name="hasExchange" label="Exchanging an old car?" />
+        <div>
+          <Label>When do you want to buy?</Label>
+          {/* Spec §4: the current month is never selectable — the window is
+              generated from today, not hardcoded. */}
+          <p className="-mt-0.5 mb-2.5 text-xs text-muted">
+            Pledges open for the next 6 months — the current month isn&apos;t
+            available.
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {months.map((m, i) => (
+              <label
+                key={m.value}
+                className="mseg cursor-pointer has-[:checked]:border-brand has-[:checked]:bg-brand-tint has-[:checked]:text-brand-hover"
+              >
+                <input
+                  type="radio"
+                  name="targetMonth"
+                  value={m.value}
+                  defaultChecked={i === 0}
+                  required
+                  className="sr-only"
+                />
+                {m.label}
+              </label>
+            ))}
+          </div>
         </div>
 
-        <div>
-          <Label hint="optional">Area PIN code</Label>
-          <input
-            name="pincode"
-            inputMode="numeric"
-            maxLength={6}
-            pattern="[1-9][0-9]{5}"
-            placeholder="110001"
-            className={fieldClass}
-          />
-          <p className="mt-1.5 text-xs leading-relaxed text-gray-500">
-            Helps us match you to the nearest dealership. We don&apos;t ask for
-            your full address unless you accept an offer.
-          </p>
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <YesNo name="needsFinancing" label="Need financing?" />
+          <YesNo name="hasExchange" label="Exchanging an old car?" />
         </div>
 
         <div>
@@ -146,16 +140,26 @@ export function JoinPoolForm({
             name="budgetNotes"
             rows={2}
             placeholder="Preferred colour, must-have features…"
-            className={fieldClass}
+            className="field mt-[7px]"
           />
         </div>
       </div>
 
-      {state.error && <p className="mt-4 text-sm text-red-400">{state.error}</p>}
+      {state.error && (
+        <p className="mt-4 text-sm font-semibold text-red-600">{state.error}</p>
+      )}
 
       <div className="mt-6">
-        <SubmitButton>Pledge interest</SubmitButton>
+        <SubmitButton>Confirm pledge — free</SubmitButton>
       </div>
+      <p className="mt-2.5 text-center text-xs leading-relaxed text-muted">
+        No payment now. You can withdraw anytime before the deal closes. By
+        pledging you agree to Covo&apos;s{" "}
+        <a href="/terms" className="font-bold">
+          Terms
+        </a>
+        .
+      </p>
     </form>
   );
 }

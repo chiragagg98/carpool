@@ -7,15 +7,15 @@ export default function AboutPage() {
       <PageHeader
         eyebrow="About us"
         title="One buyer has no leverage. Twenty do."
-        subtitle="CarPool turns scattered individual demand into a single negotiating position — and hands the discount back to the people who created it."
+        subtitle="Covo turns scattered individual demand into a single negotiating position — and hands the discount back to the people who created it."
       />
 
       <div className="mx-auto max-w-3xl px-4 py-16">
-        <div className="stagger flex flex-col gap-5 text-base leading-relaxed text-gray-400">
+        <div className="stagger flex flex-col gap-5 text-base leading-relaxed text-muted">
           <p>
             Buying a car in India usually means negotiating alone — and most
             dealerships simply don&apos;t move much on price for a single buyer.
-            CarPool exists to change that math.
+            Covo exists to change that math.
           </p>
           <p>
             We bring together buyers who want the{" "}
@@ -42,14 +42,14 @@ export default function AboutPage() {
               className="rounded-2xl border border-ink-soft bg-surface p-5 shadow-elevate"
             >
               <p className="text-2xl font-semibold text-brand">{item.stat}</p>
-              <p className="mt-1 text-sm text-gray-400">{item.label}</p>
+              <p className="mt-1 text-sm text-muted">{item.label}</p>
             </div>
           ))}
         </div>
 
         <div className="mt-12 rounded-3xl border border-ink-soft bg-surface p-8 text-center shadow-elevate">
           <h2 className="text-xl font-semibold text-ink">Ready to pool up?</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-gray-400">
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
             Pledging costs nothing and you can withdraw any time before you
             confirm a purchase.
           </p>

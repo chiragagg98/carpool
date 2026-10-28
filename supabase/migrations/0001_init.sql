@@ -1,4 +1,4 @@
--- CarPool initial schema
+-- Covo initial schema
 -- Run this in the Supabase SQL editor (or `supabase db push`) once a project exists.
 
 create extension if not exists "pgcrypto";

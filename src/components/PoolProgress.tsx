@@ -26,7 +26,7 @@ export function PoolProgress({
             </span>
             Ready to negotiate
           </span>
-          <span className="tabular text-gray-400">
+          <span className="tabular text-muted">
             {count} {count === 1 ? "buyer" : "buyers"}
           </span>
         </div>
@@ -34,7 +34,7 @@ export function PoolProgress({
           <div className="h-full w-full rounded-full bg-gradient-to-r from-brand to-brand-dark shadow-brand" />
         </div>
         {size !== "compact" && (
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-muted">
             {over > 0
               ? `${over} past the minimum — a bigger pool means a better discount.`
               : "Minimum reached. More buyers still improve the deal."}
@@ -49,9 +49,9 @@ export function PoolProgress({
       <div className="flex items-center justify-between gap-2 text-sm">
         <span className="tabular font-medium text-ink">
           {count}
-          <span className="text-gray-500">/{threshold} joined</span>
+          <span className="text-muted">/{threshold} joined</span>
         </span>
-        <span className="text-gray-500">{threshold - count} to go</span>
+        <span className="text-muted">{threshold - count} to go</span>
       </div>
       <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-ink-soft">
         <div

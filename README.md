@@ -1,8 +1,8 @@
-# CarPool
+# Covo
 
 Bulk-buying power for car buyers in Delhi. Users pledge interest in a specific
 car (model + variant + city + target month). Once a pool crosses its
-threshold, the CarPool team negotiates a bulk discount with the dealership and
+threshold, the Covo team negotiates a bulk discount with the dealership and
 passes it on to everyone in the pool.
 
 Phase 1: pledge/pool/admin core loop, Delhi-only pilot, email/password auth,
@@ -127,7 +127,7 @@ works locally. Deploying with no database just ships the "not connected" state.
    ```bash
    git init
    git add .
-   git commit -m "CarPool: Delhi pilot"
+   git commit -m "Covo: Delhi pilot"
    git branch -M main
    git remote add origin https://github.com/<you>/<repo>.git
    git push -u origin main

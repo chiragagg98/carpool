@@ -46,7 +46,7 @@ export default function PrivacyPage() {
 
           <LegalSection heading="Contact">
             Questions about this policy can be sent to{" "}
-            <span className="text-ink">support@carpool.example</span>{" "}
+            <span className="text-ink">support@covo.example</span>{" "}
             <span className="text-xs">(replace with your real support address)</span>.
           </LegalSection>
         </div>

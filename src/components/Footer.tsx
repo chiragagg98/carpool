@@ -1,77 +1,72 @@
 import Link from "next/link";
+import { Logo } from "@/components/brand/Logo";
+
+const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
+  {
+    title: "Company",
+    links: [
+      { href: "/about", label: "About us" },
+      { href: "/about#contact", label: "Contact us" },
+      { href: "/news", label: "News" },
+    ],
+  },
+  {
+    title: "Explore",
+    links: [
+      { href: "/cars", label: "Browse cars" },
+      { href: "/#pools", label: "Active pools" },
+      { href: "/#faq", label: "FAQs" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { href: "/privacy", label: "Privacy policy" },
+      { href: "/terms", label: "Terms & conditions" },
+    ],
+  },
+];
 
 export function Footer() {
   return (
-    <footer className="border-t border-ink-soft bg-surface">
-      <div className="mx-auto max-w-6xl px-4 py-12">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <p className="text-lg font-semibold text-ink">
-              Car<span className="text-brand">Pool</span>
-            </p>
-            <p className="mt-2 text-sm text-gray-400">
-              Bulk-buying power for car buyers. Pledge together, negotiate
-              together, save together.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="text-sm font-medium text-ink">Explore</h3>
-            <ul className="mt-3 flex flex-col gap-2 text-sm text-gray-400">
-              <li>
-                <Link href="/cars" className="hover:text-ink">
-                  Browse cars
-                </Link>
-              </li>
-              <li>
-                <Link href="/#how-it-works" className="hover:text-ink">
-                  How it works
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-sm font-medium text-ink">Company</h3>
-            <ul className="mt-3 flex flex-col gap-2 text-sm text-gray-400">
-              <li>
-                <Link href="/about" className="hover:text-ink">
-                  About us
-                </Link>
-              </li>
-              <li>
-                <Link href="/news" className="hover:text-ink">
-                  News
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-sm font-medium text-ink">Legal</h3>
-            <ul className="mt-3 flex flex-col gap-2 text-sm text-gray-400">
-              <li>
-                <Link href="/privacy" className="hover:text-ink">
-                  Privacy policy
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms" className="hover:text-ink">
-                  Terms &amp; conditions
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="mt-10 border-t border-ink-soft pt-6 text-xs text-gray-400">
-          <p>© {new Date().getFullYear()} CarPool. Pilot program running in Delhi, India.</p>
-          <p className="mt-1">
-            CarPool is an independent buyer-aggregation service and is not
-            affiliated with, endorsed by, or an authorized dealer of any car
-            manufacturer named on this site.
+    <footer className="bg-[#060607] pb-9 pt-[60px] text-white">
+      <div className="wrap flex flex-wrap justify-between gap-12">
+        <div className="max-w-[340px] flex-[1_1_300px]">
+          <Logo className="mb-4" />
+          <p className="mb-5 text-sm leading-relaxed text-muted-dark">
+            Buy together, pay less. Collective car buying that gives individual
+            buyers fleet-level bargaining power.
           </p>
         </div>
+
+        <div className="flex flex-wrap gap-x-[72px] gap-y-8">
+          {COLUMNS.map((col) => (
+            <div key={col.title}>
+              <p className="mb-4 text-[13px] font-bold uppercase tracking-[0.06em] text-dim">
+                {col.title}
+              </p>
+              <div className="flex flex-col gap-3 text-sm">
+                {col.links.map((l) => (
+                  <Link
+                    key={l.href + l.label}
+                    href={l.href}
+                    className="text-on-dark-2 transition hover:text-white"
+                  >
+                    {l.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="wrap mt-10 flex flex-wrap justify-between gap-3 border-t border-[#1C1D22] pt-6 text-[13px] text-dim">
+        <span>
+          © {new Date().getFullYear()} Covo. An independent buyer-aggregation
+          service, not affiliated with any manufacturer.
+        </span>
+        <span>Pilot live in Delhi NCR only.</span>
       </div>
     </footer>
   );

@@ -14,7 +14,7 @@ export function ShareReferralLink({ link, referralCount }: { link: string; refer
   return (
     <div className="rounded-2xl border border-ink-soft bg-surface p-6 shadow-elevate">
       <h3 className="font-medium text-ink">Invite friends into this pool</h3>
-      <p className="mt-1 text-sm text-gray-400">
+      <p className="mt-1 text-sm text-muted">
         The faster this pool fills, the sooner we negotiate.{" "}
         {referralCount > 0 && (
           <span className="text-brand">
@@ -26,7 +26,7 @@ export function ShareReferralLink({ link, referralCount }: { link: string; refer
         <input
           readOnly
           value={link}
-          className="w-full rounded-xl border border-ink-soft bg-black px-3.5 py-2.5 text-sm text-gray-400 outline-none"
+          className="w-full rounded-xl border border-ink-soft bg-black px-3.5 py-2.5 text-sm text-muted outline-none"
           onFocus={(e) => e.currentTarget.select()}
         />
         <button

@@ -23,7 +23,7 @@ export default function SignupPage() {
         footer={
           <>
             Wrong address?{" "}
-            <Link href="/signup" className="font-medium text-ink underline underline-offset-4">
+            <Link href="/signup" className="font-bold text-ink">
               Start over
             </Link>
           </>
@@ -36,18 +36,18 @@ export default function SignupPage() {
 
   return (
     <AuthShell
-      title="Create your account"
+      title="Create your free account"
       subtitle="Pledge interest in a car and we'll keep you posted as your pool fills up."
       footer={
         <>
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-ink underline underline-offset-4">
+          <Link href="/login" className="font-bold text-ink">
             Log in
           </Link>
         </>
       }
     >
-      <form action={formAction} className="flex flex-col gap-5">
+      <form action={formAction} className="flex flex-col gap-[18px]">
         <Field label="Full name">
           <input id="fullName" name="fullName" type="text" required className={inputClass} />
         </Field>
@@ -60,10 +60,10 @@ export default function SignupPage() {
           label="Phone number"
           hint="We never share your contact details with the dealership until you accept an offer."
         >
-          <div className="flex items-center rounded-xl border border-ink-soft bg-black transition focus-within:border-brand/60">
-            <span className="border-r border-ink-soft py-2.5 pl-3.5 pr-3 text-sm text-gray-400">
+          <div className="flex gap-2.5">
+            <div className="flex items-center rounded-xl border border-line-strong bg-surface px-4 text-[15px] font-bold">
               +91
-            </span>
+            </div>
             <input
               id="phone"
               name="phone"
@@ -73,7 +73,7 @@ export default function SignupPage() {
               maxLength={10}
               required
               placeholder="98765 43210"
-              className="w-full bg-transparent px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-gray-500"
+              className="field flex-1"
             />
           </div>
         </Field>
@@ -89,9 +89,9 @@ export default function SignupPage() {
           />
         </Field>
 
-        {state.error && <p className="text-sm text-red-400">{state.error}</p>}
+        {state.error && <p className="text-sm font-semibold text-red-600">{state.error}</p>}
 
-        <SubmitButton>Create account</SubmitButton>
+        <SubmitButton variant="dark">Create account →</SubmitButton>
       </form>
     </AuthShell>
   );

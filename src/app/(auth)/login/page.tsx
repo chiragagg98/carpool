@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { Suspense, useActionState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { login, type FormState } from "../actions";
@@ -12,7 +12,6 @@ const initialState: FormState = { error: null };
 
 export default function LoginPage() {
   const [state, formAction] = useActionState(login, initialState);
-  const notice = useSearchParams().get("notice");
 
   // They tried to log in but haven't verified their address yet.
   if (state.awaitingConfirmation) {
@@ -23,7 +22,7 @@ export default function LoginPage() {
         footer={
           <>
             Need a different account?{" "}
-            <Link href="/signup" className="font-medium text-ink underline underline-offset-4">
+            <Link href="/signup" className="font-bold text-ink">
               Sign up
             </Link>
           </>
@@ -41,20 +40,19 @@ export default function LoginPage() {
       footer={
         <>
           New here?{" "}
-          <Link href="/signup" className="font-medium text-ink underline underline-offset-4">
+          <Link href="/signup" className="font-bold text-ink">
             Create an account
           </Link>
         </>
       }
     >
-      {notice === "link-invalid" && (
-        <p className="mb-5 rounded-xl border border-ink-soft bg-black p-3 text-sm leading-relaxed text-gray-400">
-          That confirmation link has expired or was already used. Log in below,
-          or sign up again to get a fresh one.
-        </p>
-      )}
+      {/* Reads the query string, so it needs its own boundary — the rest of
+          this page prerenders fine without one. */}
+      <Suspense fallback={null}>
+        <ExpiredLinkNotice />
+      </Suspense>
 
-      <form action={formAction} className="flex flex-col gap-5">
+      <form action={formAction} className="flex flex-col gap-[18px]">
         <Field label="Email">
           <input id="email" name="email" type="email" required className={inputClass} />
         </Field>
@@ -63,10 +61,22 @@ export default function LoginPage() {
           <input id="password" name="password" type="password" required className={inputClass} />
         </Field>
 
-        {state.error && <p className="text-sm text-red-400">{state.error}</p>}
+        {state.error && <p className="text-sm font-semibold text-red-600">{state.error}</p>}
 
-        <SubmitButton>Log in</SubmitButton>
+        <SubmitButton variant="dark">Log in →</SubmitButton>
       </form>
     </AuthShell>
+  );
+}
+
+function ExpiredLinkNotice() {
+  const notice = useSearchParams().get("notice");
+  if (notice !== "link-invalid") return null;
+
+  return (
+    <p className="mb-5 rounded-xl bg-brand-tint p-3.5 text-[13px] leading-relaxed text-brand-700">
+      That confirmation link has expired or was already used. Log in below, or
+      sign up again to get a fresh one.
+    </p>
   );
 }

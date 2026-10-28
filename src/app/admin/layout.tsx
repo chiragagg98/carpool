@@ -12,12 +12,15 @@ export default async function AdminLayout({
   const profile = await requireAdmin();
 
   return (
-    <div className="flex min-h-screen">
+    // The console keeps its dark SaaS look. The site palette is light-base
+    // now, so this scopes the dark token values to the whole console rather
+    // than leaving near-black text on a black background.
+    <div className="theme-dark flex min-h-screen">
       {/* Sidebar stays put while the content area scrolls. */}
       <div className="sticky top-0 h-screen">
         <AdminSidebar name={profile.full_name} email={profile.email} />
       </div>
-      <div className="min-w-0 flex-1 bg-black">{children}</div>
+      <div className="min-w-0 flex-1 bg-dark">{children}</div>
     </div>
   );
 }

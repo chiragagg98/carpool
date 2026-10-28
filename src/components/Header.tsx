@@ -1,88 +1,77 @@
 import Link from "next/link";
 import { getCurrentProfile } from "@/lib/auth";
-import { getCatalogueFacets, getRecommendedCars } from "@/lib/data";
-import { logout } from "@/app/(site)/(auth)/actions";
+import { getRecommendedPools } from "@/lib/data";
+import { Logo } from "@/components/brand/Logo";
 import { SearchBar } from "@/components/SearchBar";
 import { CitySelector } from "@/components/CitySelector";
-import { BrowseCarsMenu } from "@/components/BrowseCarsMenu";
 
+const NAV = [
+  { href: "/cars", label: "Browse cars" },
+  { href: "/#pools", label: "Active pools" },
+  { href: "/news", label: "News" },
+  { href: "/#faq", label: "FAQs" },
+];
+
+/** Dark nav from design/DESIGN_SPEC.md §3: logo + city | centred links |
+ *  search pill + account. 78px tall on desktop. */
 export async function Header() {
-  const [profile, facets, recommended] = await Promise.all([
+  const [profile, recommended] = await Promise.all([
     getCurrentProfile(),
-    getCatalogueFacets(),
-    getRecommendedCars(5),
+    getRecommendedPools(4),
   ]);
 
+  const initial = (profile?.full_name ?? profile?.email ?? "?").trim().charAt(0).toUpperCase();
+
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-soft bg-black/80 backdrop-blur-xl backdrop-saturate-150">
-      <div className="mx-auto flex max-w-7xl items-center gap-5 px-4 py-3.5">
-        {/* Logo, hairline divider, city — Acko's left cluster */}
-        <div className="flex shrink-0 items-center gap-4">
-          <Link
-            href="/"
-            className="text-lg font-semibold tracking-tight text-ink transition hover:opacity-80"
-          >
-            Car<span className="text-brand">Pool</span>
-          </Link>
-          <span className="hidden h-5 w-px bg-ink-soft sm:block" />
-          <div className="hidden sm:block">
+    <header className="bg-dark" style={{ borderBottom: "1px solid #1A1B1F" }}>
+      <div className="wrap flex h-[66px] items-center gap-5 md:h-[78px] md:gap-6">
+        <div className="flex shrink-0 items-center gap-5">
+          <Logo />
+          <div className="hidden border-l border-[#26282E] pl-[18px] sm:block">
             <CitySelector />
           </div>
         </div>
 
-        <nav className="hidden flex-1 items-center justify-center gap-7 text-sm lg:flex">
-          <BrowseCarsMenu brands={facets.brands} bodyTypes={facets.bodyTypes} />
-          <Link href="/about" className="text-ink transition hover:text-brand">
-            About
-          </Link>
-          <Link href="/news" className="text-ink transition hover:text-brand">
-            News
-          </Link>
+        <nav className="mx-auto hidden gap-[30px] lg:flex">
+          {NAV.map((item) => (
+            <Link key={item.href} href={item.href} className="navlink">
+              {item.label}
+            </Link>
+          ))}
         </nav>
 
-        <div className="ml-auto hidden md:block lg:ml-0">
-          <SearchBar recommended={recommended} />
-        </div>
+        <div className="ml-auto flex items-center gap-3.5 lg:ml-0">
+          <div className="hidden md:block">
+            <SearchBar recommended={recommended} />
+          </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-4 text-sm lg:ml-0">
           {profile ? (
             <>
               <Link
                 href="/dashboard"
-                className="hidden text-ink transition hover:text-brand sm:inline"
+                aria-label="Your dashboard"
+                title="Your dashboard"
+                className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#22C55E] to-brand text-[15px] font-extrabold text-brand-ink"
               >
-                My pledges
+                {initial}
               </Link>
               {profile.role === "admin" && (
-                <Link
-                  href="/admin"
-                  className="hidden text-ink transition hover:text-brand sm:inline"
-                >
+                <Link href="/admin" className="navlink hidden xl:inline">
                   Admin
                 </Link>
               )}
-              <form action={logout}>
-                <button
-                  type="submit"
-                  className="rounded-full bg-cta px-5 py-2.5 font-semibold text-cta-text transition hover:bg-cta-hover"
-                >
-                  Log out
-                </button>
-              </form>
             </>
           ) : (
-            <Link
-              href="/login"
-              className="rounded-full bg-cta px-5 py-2.5 font-semibold text-cta-text transition hover:bg-cta-hover"
-            >
+            <Link href="/login" className="btn btn-white px-5 py-3">
               Login / Signup
             </Link>
           )}
         </div>
       </div>
 
-      <div className="border-t border-ink-soft px-4 py-3 md:hidden">
-        <SearchBar recommended={recommended} />
+      {/* Below md the search pill moves to its own row rather than being lost. */}
+      <div className="border-t border-[#16171B] px-5 py-3 md:hidden">
+        <SearchBar recommended={recommended} fullWidth />
       </div>
     </header>
   );

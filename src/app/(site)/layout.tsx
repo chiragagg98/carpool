@@ -1,5 +1,6 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { CoviFab } from "@/components/brand/CoviFab";
 
 // Public-facing chrome. Everything a buyer sees sits in this group; the
 // admin console is outside it and supplies its own layout.
@@ -8,13 +9,14 @@ export default function SiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Content runs on a light surface for readability; nav, hero bands and
-  // the footer stay dark.
+  // The palette is light-base now (spec §2): white page, grey fills, and
+  // dark bands supplied by the sections themselves.
   return (
     <>
       <Header />
-      <main className="theme-light flex-1">{children}</main>
+      <main className="flex-1 bg-bg">{children}</main>
       <Footer />
+      <CoviFab />
     </>
   );
 }
