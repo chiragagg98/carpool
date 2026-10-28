@@ -4,6 +4,8 @@
 
 export type AppRole = "user" | "admin";
 
+export type LeadStatus = "new" | "contacted" | "closed";
+
 export type PoolStatus =
   | "collecting"
   | "threshold_reached"
@@ -169,6 +171,36 @@ export interface Database {
           created_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["admin_audit_log"]["Insert"]>;
+        Relationships: [];
+      };
+      chat_leads: {
+        Row: {
+          id: string;
+          created_at: string;
+          full_name: string;
+          phone: string | null;
+          email: string | null;
+          city: string | null;
+          interest: string | null;
+          user_id: string | null;
+          transcript: { role: string; text: string }[] | null;
+          status: LeadStatus;
+          notes: string | null;
+        };
+        Insert: {
+          id?: string;
+          created_at?: string;
+          full_name: string;
+          phone?: string | null;
+          email?: string | null;
+          city?: string | null;
+          interest?: string | null;
+          user_id?: string | null;
+          transcript?: { role: string; text: string }[] | null;
+          status?: LeadStatus;
+          notes?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["chat_leads"]["Insert"]>;
         Relationships: [];
       };
     };

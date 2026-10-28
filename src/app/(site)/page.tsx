@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { getBrowseListings, getFeaturedPool, getPlatformStats } from "@/lib/data";
+import { getBrowseListings, getFeaturedPool } from "@/lib/data";
 import { BrowseCarCard } from "@/components/BrowseCarCard";
 import { FeaturedPoolCard } from "@/components/FeaturedPoolCard";
 import { Accordion, type QA } from "@/components/Accordion";
-import { formatINR } from "@/lib/format";
 
 const FEATURES = [
   {
@@ -72,9 +71,8 @@ const FAQS: QA[] = [
 ];
 
 export default async function HomePage() {
-  const [featured, stats, { listings }] = await Promise.all([
+  const [featured, { listings }] = await Promise.all([
     getFeaturedPool(),
-    getPlatformStats(),
     getBrowseListings({ limit: 3 }),
   ]);
 
@@ -223,44 +221,6 @@ export default async function HomePage() {
               ))}
             </div>
           )}
-        </div>
-      </section>
-
-      {/* ── STATS BAND (dark) ───────────────────────────── */}
-      {/* Real numbers from pool_summary. Pre-launch these read as zeros, which
-          is the honest state — the mockup's figures are placeholders. */}
-      <section className="bg-dark text-white">
-        <div className="wrap flex flex-wrap justify-between gap-6 py-[52px]">
-          <div className="flex-[1_1_200px]">
-            <p className="tabular text-[32px] font-extrabold tracking-[-0.02em] text-brand-bright md:text-[38px]">
-              {stats.avgSaving !== null ? formatINR(stats.avgSaving) : "—"}
-            </p>
-            <p className="text-sm font-semibold text-muted-dark">
-              {stats.avgSaving !== null
-                ? "Avg. saved per buyer"
-                : "Avg. saving — after our first deal"}
-            </p>
-          </div>
-          <div className="flex-[1_1_200px]">
-            <p className="tabular text-[32px] font-extrabold tracking-[-0.02em] md:text-[38px]">
-              {stats.totalPledges}
-            </p>
-            <p className="text-sm font-semibold text-muted-dark">Buyers pledged</p>
-          </div>
-          <div className="flex-[1_1_200px]">
-            <p className="tabular text-[32px] font-extrabold tracking-[-0.02em] md:text-[38px]">
-              {stats.activePools}
-            </p>
-            <p className="text-sm font-semibold text-muted-dark">Pools collecting</p>
-          </div>
-          <div className="flex-[1_1_200px]">
-            <p className="text-[32px] font-extrabold tracking-[-0.02em] text-brand-bright md:text-[38px]">
-              ₹0
-            </p>
-            <p className="text-sm font-semibold text-muted-dark">
-              Fee to join a pool
-            </p>
-          </div>
         </div>
       </section>
 

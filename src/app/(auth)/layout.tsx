@@ -1,5 +1,6 @@
 import { Logo } from "@/components/brand/Logo";
 import { CoviFab } from "@/components/brand/CoviFab";
+import { isCoviConfigured } from "@/lib/covi-config";
 
 /**
  * Auth sits outside the marketing chrome. design/screens/signup.html has no
@@ -18,7 +19,7 @@ export default function AuthLayout({
       <div className="flex flex-1 items-center justify-center px-5 pb-10 pt-4 md:px-10">
         {children}
       </div>
-      <CoviFab />
+      <CoviFab enabled={isCoviConfigured()} />
     </div>
   );
 }

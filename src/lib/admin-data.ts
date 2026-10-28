@@ -302,3 +302,19 @@ export async function getCarModelAdmin(id: string) {
   }
   return data;
 }
+
+/** Leads Covi collected in chat. Admin-only by RLS (migration 0011). */
+export async function getChatLeads() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("chat_leads")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    // Most likely cause: migration 0011 hasn't been applied yet.
+    console.error("getChatLeads", error.message);
+    return null;
+  }
+  return data;
+}

@@ -32,11 +32,14 @@ When you're ready:
    `supabase-js` cannot read or write anything without it.
 3. In the dashboard, open **SQL Editor**, paste the whole of
    [`supabase/setup.sql`](supabase/setup.sql) and hit **Run**. That one file
-   is the four scripts below concatenated in order:
-   - `migrations/0001_init.sql` — schema, RLS policies, `join_pool`
-   - `migrations/0002_referrals.sql` — referral tracking on pledges
-   - `migrations/0003_signup_phone.sql` — captures phone at signup
-   - `seed/seed_car_models.sql` — ~10 Delhi-market models (**prices are placeholders — verify current ex-showroom pricing before going live**)
+   is every migration in `supabase/migrations/` concatenated in order,
+   followed by `seed/seed_car_models.sql` (~10 Delhi-market models —
+   **prices are placeholders; verify current ex-showroom pricing before
+   going live**).
+
+   On an existing database, run only the migrations you haven't applied yet,
+   in order. As of this commit that is everything through
+   `0011_chat_leads.sql`.
 
    Regenerate it after changing any migration:
    ```bash
@@ -100,7 +103,33 @@ The admin panel is at `/admin` and only shows up in the header nav for admins.
 Use `/admin/cars` → **Add car** in the app, or bulk-insert more rows following
 the pattern in `supabase/seed/seed_car_models.sql`.
 
-## 5. Expanding beyond Delhi
+## 5. Covi, the site assistant
+
+The floating chat button is wired to the Claude API (`src/app/api/chat`).
+It can explain how pooling works, look up live pools and prices from the
+catalogue, and take a visitor's contact details.
+
+To switch it on, set `ANTHROPIC_API_KEY` in `.env.local` (and in Vercel).
+**Without the key nothing breaks** — the button falls back to a short panel
+of links instead of a chat box that errors on every message.
+
+Two things worth knowing:
+
+- **It never invents numbers.** The system prompt in `src/lib/covi.ts` forbids
+  quoting a saving, a discount or a price from memory; prices come from the
+  `search_cars` tool, which reads the catalogue. If you change what the
+  product actually promises, change that file — it is the single place the
+  assistant's claims are defined.
+- **Leads land in `chat_leads`** (migration `0011`) and are visible at
+  `/admin/leads`, with the conversation that produced each one. Anyone can
+  insert a lead; only admins can read them back, so the table can't be used
+  to enumerate other people's contact details.
+
+Every message costs tokens. The requests run at low effort with the long
+system prompt cached, which keeps a typical exchange cheap, but it is a
+metered API — watch usage in the Anthropic console once you share the link.
+
+## 6. Expanding beyond Delhi
 
 The city restriction lives entirely in data, not code: the `cities` table is
 seeded with only Delhi (`is_active = true`). To open a new city later:
@@ -113,7 +142,7 @@ The `join_pool` Postgres function checks `cities.is_active` server-side, so
 this can't be bypassed by calling the API directly even before you update any
 UI copy.
 
-## 6. Deploying to Vercel
+## 7. Deploying to Vercel
 
 The app is deploy-ready: no `vercel.json` or build config is needed, Next.js
 is zero-config on Vercel. Nothing here has been pushed or connected yet —
@@ -144,6 +173,7 @@ works locally. Deploying with no database just ships the "not connected" state.
    | --- | --- |
    | `NEXT_PUBLIC_SUPABASE_URL` | from Supabase → Settings → API |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | from Supabase → Settings → API |
+   | `ANTHROPIC_API_KEY` | from console.anthropic.com → API Keys (optional — see below) |
 
 4. **Deploy.** First build takes ~1–2 minutes.
 
